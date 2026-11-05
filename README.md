@@ -1,2 +1,5 @@
 # FONTS_DE_DADES
-Somos 6
+
+Este repositorio es innecesario, no vamos a publicar nada.
+
+Gracias
