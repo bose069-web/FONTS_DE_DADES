@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Exportaciones de muestra y carpetas locales (se regeneran)
+var/
+
+# Configuración local
+.env
+.DS_Store

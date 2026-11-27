@@ -1,0 +1,24 @@
+# Font de Dades (CAT) · Servicios locales de desarrollo
+# PostgreSQL 17 + pgvector. Al crear el volumen por primera vez aplica el esquema y los catálogos.
+# Ollama corre fuera de Docker (en el Mac usa la GPU): `ollama pull bge-m3`.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${FDD_DB_NAME:-fdd}
+      POSTGRES_USER: ${FDD_DB_USER:-fdd}
+      POSTGRES_PASSWORD: ${FDD_DB_PASSWORD:-fdd}
+    ports:
+      - "${FDD_DB_PORT:-5433}:5432"
+    volumes:
+      - fdd-db:/var/lib/postgresql/data
+      - ./db/schema:/docker-entrypoint-initdb.d/1-schema:ro
+      - ./db/seed:/docker-entrypoint-initdb.d/2-seed:ro
+      - ./db/initdb.sh:/docker-entrypoint-initdb.d/0-initdb.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  fdd-db:
