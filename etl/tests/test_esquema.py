@@ -104,3 +104,10 @@ def test_cumple_lo_calcula_la_base(conn):
 def test_importe_es_m3_por_tarifa(conn):
     assert conn.execute("SELECT count(*) FROM facturacion "
                         "WHERE importe_eur <> round(m3_facturados * tarifa_eur_m3, 2)").fetchone()[0] == 0
+
+
+def test_decision_sin_fecha_no_vale(conn):
+    lid, aid = lote(conn), un_archivo(conn)
+    conn.execute("INSERT INTO incluye (lote_id, archivo_id) VALUES (%s, %s)", (lid, aid))
+    falla(conn, "UPDATE incluye SET decision = 'aprobado', decidido_por = %s WHERE lote_id = %s",
+          (CARLES, lid))

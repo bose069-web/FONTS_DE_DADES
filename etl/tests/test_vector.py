@@ -77,3 +77,15 @@ def test_buscar(con_perfiles):
         vector.vectorizar(conn, aid, EMB)
     res = vector.buscar(conn, "Qualitat de l'aigua analítiques clor", k=3, emb=EMB)
     assert len(res) == 3 and all(t.startswith("Qualitat") for _, t, _ in res)
+
+
+def test_departamento_inexistente(con_perfiles):
+    conn = con_perfiles
+    aid = conn.execute("SELECT min(archivo_id) FROM exportacion").fetchone()[0]
+    p = vector.procesar_exportacion(conn, aid, EMB)
+    with pytest.raises(LookupError, match="departamento XXX"):
+        vector.decidir(conn, p.id, NURIA, "XXX")
+    # y la base tampoco deja decidir sin departamento final, aunque se salte decidir()
+    with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
+        conn.execute("UPDATE propuesta_destino SET estado = 'corregido', confirmado_por = %s, "
+                     "confirmado_en = now() WHERE id = %s", (NURIA, p.id))

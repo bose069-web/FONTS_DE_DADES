@@ -36,9 +36,10 @@ CREATE TABLE propuesta_destino (
     detalle                    jsonb NOT NULL DEFAULT '{}'::jsonb,       -- puntuación por departamento
     creado_en                  timestamptz NOT NULL DEFAULT now(),
     -- propuesto: aún sin decidir · confirmado/corregido: con departamento final, quién y cuándo
-    CHECK ((estado = 'propuesto') =
-           (departamento_final_id IS NULL AND confirmado_por IS NULL AND confirmado_en IS NULL)),
-    CHECK (estado <> 'propuesto' OR departamento_final_id IS NULL),
+    -- (una comprobación por columna: con AND, faltar solo una no se detectaría)
+    CHECK ((estado = 'propuesto') = (departamento_final_id IS NULL)),
+    CHECK ((estado = 'propuesto') = (confirmado_por IS NULL)),
+    CHECK ((estado = 'propuesto') = (confirmado_en IS NULL)),
     -- confirmado = se acepta lo propuesto; corregido = el usuario elige otro
     CHECK (estado <> 'confirmado' OR (departamento_propuesto_id IS NOT NULL
                                       AND departamento_final_id = departamento_propuesto_id)),

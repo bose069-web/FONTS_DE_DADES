@@ -87,7 +87,7 @@ modelo de Ollama; si tiene otra dimensión, hay que cambiar `FDD_EMBED_DIM` y `v
 ## Tests
 
 ```bash
-uv run pytest            # 42 tests contra fdd_test; los de Ollama se saltan si no está en marcha
+uv run pytest            # 44 tests contra fdd_test; los de Ollama se saltan si no está en marcha
 uv run pytest -m ollama  # solo los del modelo real
 ```
 

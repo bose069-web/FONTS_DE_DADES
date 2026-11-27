@@ -182,7 +182,8 @@ CREATE TABLE incluye (
     -- retornar exige comentario
     CHECK (decision <> 'retornado' OR length(btrim(coalesce(comentario, ''))) > 0),
     -- una decisión tomada lleva quién y cuándo
-    CHECK ((decision = 'pendiente') = (decidido_por IS NULL AND decidido_en IS NULL))
+    CHECK ((decision = 'pendiente') = (decidido_por IS NULL)),
+    CHECK ((decision = 'pendiente') = (decidido_en IS NULL))
 );
 
 CREATE TABLE envio (

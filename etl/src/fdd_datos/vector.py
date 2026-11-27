@@ -227,6 +227,8 @@ def decidir(conn: psycopg.Connection, propuesta_id: int, usuario_id: str, depart
           ON d.id = p.departamento_propuesto_id WHERE p.id = %s""", (propuesta_id,)).fetchone()
     if propuesto is None:
         raise LookupError(f"No existe la propuesta {propuesta_id}")
+    if conn.execute("SELECT 1 FROM departamento WHERE codigo = %s", (departamento,)).fetchone() is None:
+        raise LookupError(f"No existe el departamento {departamento}")
     estado = "confirmado" if propuesto[0] == departamento else "corregido"
     conn.execute("""
         UPDATE propuesta_destino
