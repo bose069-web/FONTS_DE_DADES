@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Entorn local i base de dades generada
+.env
+.env.local
+.pgdata/
+almacen/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
