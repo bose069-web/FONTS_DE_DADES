@@ -1077,6 +1077,38 @@ label.search input{padding-left:36px}
 .cols.bal.eq-mide .fill{flex:none;height:160px;min-height:0}
 /* Accés al mòbil: una sola columna (sense scroll horitzontal) */
 @media (max-width:900px){.login{grid-template-columns:1fr}}
+
+/* v1.2 · Escala base 80 % a l'ordinador (com el zoom del navegador al 80 %).
+   Les alçades amb vh es divideixen per l'escala perquè continuïn ocupant tota la pantalla. */
+@media (min-width:901px){
+  :root{--z:.8}
+  html{zoom:var(--z)}
+  body,.app,.login{min-height:calc(100vh / var(--z))}
+  .side{height:calc(100vh / var(--z))}
+  .tscroll{max-height:max(420px,calc(100vh / var(--z) - 200px))}
+  .chat{height:calc(100vh / var(--z) - 236px);min-height:420px}
+}
+/* Barra lateral en pantalles baixes: es compacta perquè no faci scroll per dins */
+@media (min-width:901px) and (max-height:800px){
+  .side .brand{padding:20px 24px 4px}
+  .appname{margin:12px 24px 8px;padding-top:12px}
+  .side nav .sec{margin:14px 12px 5px}
+  .side nav a{padding:9px 14px}
+  .me{padding:12px 20px}
+}
+@media (min-width:901px) and (max-height:680px){
+  .side .brand{padding:14px 24px 2px}
+  .appname{display:none}
+  .side nav .sec{margin:10px 12px 3px}
+  .side nav a{padding:7px 14px}
+  .me{padding:10px 20px}
+}
+/* Mòbil: botons de tria que no caben passen de línia; Missatgeria sense scrolls petits a dins */
+@media (max-width:900px){
+  .seg{flex-wrap:wrap}
+  .convs,.convs .cl{max-height:none}
+  .msgs{max-height:none;min-height:0}
+}
 </style>
 </head>
 <body>
@@ -3178,7 +3210,9 @@ if (!window.FDD_API) route();
 (function(){
   const GAP = 20, MIN_FILL = 160, BUIT = 100;
   let pend = 0;
-  const alt = el => el.getBoundingClientRect().height;
+  // Les mides de getBoundingClientRect ja porten l'escala (zoom); es passen a píxels CSS
+  const zoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const alt = el => el.getBoundingClientRect().height / zoom();
   const titols = () => [...document.querySelectorAll("#view .card-h h2")].map(h => h.textContent.trim());
   function farciment(){
     const u = typeof me === "function" && me(); if (!u) return "";
