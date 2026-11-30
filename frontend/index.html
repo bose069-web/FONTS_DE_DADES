@@ -1166,6 +1166,24 @@ label.search input{padding-left:36px}
 .page{padding-bottom:32px}
 #view > :last-child,#view > :last-child > .card:last-child{margin-bottom:0}
 body:has(.fab.on) .page{padding-bottom:110px}
+
+/* v1.5 · Barra lateral que ocupa tota l'alçada: més distància entre el logo i el menú,
+   i els enllaços i els títols de grup es reparteixen l'espai (amb un màxim). Si no hi cap, fa scroll. */
+@media (min-width:901px){
+  .side .brand{padding:28px 24px 6px}
+  .appname{display:block;margin:18px 24px 0;padding-top:16px}
+  .side nav{flex:1 0 auto;display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
+  .side nav::before{content:"";flex:1 1 0;min-height:8px;max-height:120px}
+  .side nav a{flex:1 1 0;min-height:34px;max-height:68px;padding-top:0;padding-bottom:0}
+  .side nav .sec{flex:1 1 0;min-height:28px;max-height:80px;margin:0 12px;padding-bottom:6px;display:flex;align-items:flex-end}
+  .me{margin-top:0}
+}
+@media (min-width:901px) and (max-height:600px){
+  .appname{display:none}
+  .side .brand{padding:16px 24px 2px}
+  .side nav a{min-height:32px}
+  .side nav .sec{min-height:24px}
+}
 </style>
 </head>
 <body>
