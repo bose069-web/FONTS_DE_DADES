@@ -40,7 +40,10 @@
     api_only_sub: "Amb l'API, de moment només es pot desar el Subministrament mensual (és el que fa el backend).",
     api_file: "Arxiu de la carpeta, registrat a l'API.",
     rs_sim: n => n ? sim(n) : "Comparat amb els arxius ja enviats a cada departament",
-    t_api_ko: "L'API ha respost amb un error."
+    t_api_ko: "L'API ha respost amb un error.",
+    re_rev: "Torna-ho a revisar",
+    re_rev_msg: (f, c) => `Nova versió de ${f} (retornat al lot ${c}).`,
+    ret_busy: c => `Aquest arxiu retornat encara consta al lot ${c}. Quan el backend el tregui del lot en retornar-lo, ja es podrà posar en un lot nou.`
   });
   Object.assign(I18N.es, {
     demo: `Conectado a la API · ${HOST}`, ia_local: "datos sintéticos", reset: "Volver a leer la API",
@@ -52,7 +55,10 @@
     api_only_sub: "Con la API, de momento solo se puede guardar el Subministrament mensual (es lo que hace el backend).",
     api_file: "Archivo de la carpeta, registrado en la API.",
     rs_sim: n => n ? simEs(n) : "Comparado con los archivos ya enviados a cada departamento",
-    t_api_ko: "La API ha respondido con un error."
+    t_api_ko: "La API ha respondido con un error.",
+    re_rev: "Volver a revisar",
+    re_rev_msg: (f, c) => `Nueva versión de ${f} (devuelto en el lote ${c}).`,
+    ret_busy: c => `Este archivo devuelto todavía consta en el lote ${c}. Cuando el backend lo saque del lote al devolverlo, ya se podrá poner en un lote nuevo.`
   });
 
   /* ---------- Crides ---------- */
@@ -276,7 +282,16 @@
     d => {
       $("#ok", d).onclick = () => run(async () => {
         const r = +$("#rv", d).value;
-        const l = await call("POST", "/lotes", { archivos_ids: ids, revisor_id: API.n2u[r], mensaje: $("#mm", d).value.trim() || null });
+        let l;
+        try {
+          l = await call("POST", "/lotes", { archivos_ids: ids, revisor_id: API.n2u[r], mensaje: $("#mm", d).value.trim() || null });
+        } catch (e) {
+          // Decisió amb Bouba (opció 2): en retornar un arxiu, el backend el treu del lot.
+          // Mentre el backend no ho faci, l'API respon ARCHIVO_EN_OTRO_LOTE: ho expliquem en lloc de l'error genèric.
+          const ret = e.codigo === "ARCHIVO_EN_OTRO_LOTE" && ids.map(i => lotItem(arch(i))).find(x => x && x.it.decision === "retornado");
+          if (ret) throw new ErrorApi(t("ret_busy", ret.l.codigo));
+          throw e;
+        }
         sel.clear(); d.close(); await refresca("#lote/" + l.id); toast(t("lot_ok", l.codigo, uname(r)));
       });
     });
@@ -336,6 +351,30 @@
       proposta(await call("POST", `/archivos/${id}/departamento-propuesto/deshacer`));
       save(); redraw(); const x = document.querySelector(`[data-rok="${id}"],[data-rchg="${id}"]`); x && x.focus();
     }));
+  };
+
+  // Lot: un arxiu retornat surt del lot (opció 2 amb Bouba). La redactora el torna a revisar en un lot nou,
+  // amb el mateix revisor i un missatge que diu de quin lot ve.
+  const vLoteM = vLote;
+  vLote = function (id) {
+    vLoteM(id);
+    const l = S.lotes.find(x => x.id === id), u = me();
+    if (!l || !u || l.redactor !== u.id) return;
+    l.items.filter(it => it.decision === "retornado").forEach(it => {
+      const a = arch(it.archivo), li = a && lotItem(a);
+      if (!li || li.l.id !== l.id) return;                       // ja és en un lot més nou
+      const btn = $("#view").querySelector(`.ritem [data-ver="${a.id}"]`);
+      const right = btn && btn.closest(".ritem").querySelector(".right");
+      if (!right || right.querySelector("[data-rerev]")) return;
+      right.insertAdjacentHTML("beforeend", `<button class="btn sm" type="button" data-rerev="${a.id}">${esc(t("re_rev"))}</button>`);
+    });
+    $("#view").querySelectorAll("[data-rerev]").forEach(b => b.onclick = () => {
+      const a = arch(+b.dataset.rerev);
+      sel.clear(); sel.add(a.id); crearLote();
+      const d = $("#dlg"), rv = $("#rv", d), mm = $("#mm", d);
+      if (rv && [...rv.options].some(o => +o.value === l.revisor)) rv.value = l.revisor;
+      if (mm) mm.value = t("re_rev_msg", a.nombre, l.codigo);
+    });
   };
 
   // Destinataris (admin): alta i baixa a l'API

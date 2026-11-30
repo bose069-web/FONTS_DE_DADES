@@ -88,9 +88,16 @@ Els errors surten en català o castellà, amb el text que dona el backend.
 
 ## Coses que he trobat (per a Bouba i Héctor)
 
-1. **Tornar a posar en un lot un arxiu retornat.** La maqueta ho deixa fer («Torna-ho al lot»), però l'API respon
-   `ARCHIVO_EN_OTRO_LOTE` perquè el lot original no està anul·lat. Cal decidir si es fa amb una ruta nova
-   (substituir l'arxiu dins del mateix lot) o si el retornat surt del lot.
+1. **Tornar a posar en un lot un arxiu retornat.** Decidit amb Bouba (30/11): **el retornat surt del lot**
+   (opció 2), pendent de confirmar amb Héctor per l'esquema.
+   - **Frontend (fet):** al lot, la redactora té el botó «Torna-ho a revisar» als arxius retornats. Obre «Crea un lot»
+     amb l'arxiu, el mateix revisor i el missatge «Nova versió de … (retornat al lot …)». També es pot fer des
+     d'Arxius. El lot original continua mostrant l'arxiu com a «Retornat» (historial).
+   - **Backend (falta):** ara l'API encara respon `ARCHIVO_EN_OTRO_LOTE`; la maqueta ho explica amb un avís clar.
+     L'he provat en local deixant de comptar les files d'`incluye` amb `decision = 'retornado'` a dos llocs:
+     la consulta `ocupados` de `crear_lote` (`app/rutas/lotes.py`) i el trigger `cat.validar_archivo_en_lote()`.
+     Amb això el flux funciona sencer. No he tocat `backend/app/`: ho fan Bouba i Héctor.
+   - **Per decidir:** què passa amb el lot original si es queda sense arxius pendents.
 2. **Departament dels arxius sense vectors.** Si un arxiu no té fragments, la targeta diu «encara no s'ha analitzat»
    i només deixa triar-lo a mà (el backend ho accepta). Amb les dades de demo tots en tenen.
 3. **Els vectors de la demo són sintètics** (`datos_demo.py`): a l'aplicació real els posarà l'ETL d'Izan amb Ollama.
