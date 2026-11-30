@@ -377,6 +377,15 @@
     });
   };
 
+  // Tauler: els companys d'equip de la maqueta no són a l'API. Mentre es dibuixa el Tauler es fan servir
+  // els noms de la maqueta, perquè no surti «—» (el Tauler encara no va per l'API).
+  const vTaulerM = vTauler;
+  vTauler = function () {
+    const extra = DEF.filter(d => !USERS.some(x => x.id === d.id));
+    USERS.push(...extra);
+    try { vTaulerM(); } finally { extra.forEach(x => { const k = USERS.indexOf(x); if (k >= 0) USERS.splice(k, 1); }); }
+  };
+
   // Destinataris (admin): alta i baixa a l'API
   const vDestM = vDestinatarios;
   vDestinatarios = function () {
