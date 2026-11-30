@@ -1060,6 +1060,38 @@ label.search input{padding-left:36px}
 .cols.bal>div>.card.fit{flex:0 1 auto}
 .cols.bal>div>.card.fit .fillwrap{flex:0 1 auto}
 .cols.bal>div>.card.fit .fill{flex:0 1 auto;height:auto;min-height:0}
+
+/* v1.2 · Accés sense scroll: en pantalles baixes es compacta perquè es vegi tot de cop */
+@media (min-width:901px){
+  .login{height:100vh;min-height:0}
+  .login .lf{min-height:0}
+}
+@media (min-width:901px) and (max-height:900px){
+  .login .lf{padding-top:20px;padding-bottom:16px}
+  .login form{padding:30px 44px 26px;margin:14px 0}
+  .login form p{margin:10px 0 16px!important}
+  .login .note{margin-bottom:12px!important;padding-top:8px;padding-bottom:8px}
+  .login .field{margin-bottom:12px}
+  .login .field input{height:46px}
+  .login .btn{padding:13px}
+  .demo-acc{margin-top:16px}
+  .demo-acc div{gap:6px}
+  .demo-acc button{padding:6px 12px}
+}
+@media (min-width:901px) and (max-height:780px){
+  .login form{padding:24px 40px 20px}
+  .login form h1{font-size:34px}
+  .demo-acc div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .demo-acc button{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 6px}
+  .demo-acc button .who b{font-size:13px}
+  .demo-acc button code{display:none}
+}
+
+/* v1.2 · Taules al final d'una targeta: les cantonades de sota també arrodonides */
+.card > .tablewrap:last-child, .card > .tscroll:last-child{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit;overflow:hidden}
+.card > .tscroll:last-child{overflow:auto}
+/* v1.2 · La columna de la dreta (Canvis, Historial…) baixa amb la pàgina igual que la resta */
+.sticky{position:static}
 </style>
 </head>
 <body>
@@ -3147,6 +3179,19 @@ if (!window.FDD_API) route();
     cards.forEach(c=>{ c.classList.remove("fit"); c.querySelectorAll(".fill").forEach(f=>f.style.maxHeight=""); });
     const mida=cards.map(c=>[...c.querySelectorAll(".fill")].map(f=>[f,f.offsetHeight]));
     cards.forEach((c,i)=>{ mida[i].forEach(([f,hh])=>f.style.maxHeight=hh+"px"); c.classList.add("fit"); });
+    // v1.2 · Missatgeria: el xat ocupa just el que queda de pantalla (sense scroll de la pàgina)
+    const xat=document.querySelector("#view .chat");
+    if (xat){
+      xat.style.height=""; xat.style.minHeight="";
+      if (innerWidth>900){
+        const pg=xat.closest(".page"), pb=pg?parseFloat(getComputedStyle(pg).paddingBottom)||0:0;
+        const top=xat.getBoundingClientRect().top+scrollY;
+        let alt=Math.max(320, Math.floor(innerHeight-top-pb));
+        xat.style.height=alt+"px"; xat.style.minHeight="0";
+        const sobra=document.documentElement.scrollHeight-innerHeight;   // marges de sota que no són del .page
+        if (sobra>0){ alt=Math.max(320, alt-sobra); xat.style.height=alt+"px"; }
+      }
+    }
   }
   const pide=()=>{ if(!pend) pend=requestAnimationFrame(ajusta); };
   new MutationObserver(pide).observe(document.body,{childList:true,subtree:true});
