@@ -1160,6 +1160,12 @@ label.search input{padding-left:36px}
   .demo-acc button{flex-direction:column;align-items:center;text-align:center;gap:3px;padding:7px 4px}
   .demo-acc button code,.demo-acc button small{display:none}
 }
+
+/* v1.4 · Menys espai buit al final de la pàgina. Només se'n deixa més quan surt la barra flotant
+   de selecció d'Arxius («Crea un lot»), perquè no tapi l'última fila. */
+.page{padding-bottom:32px}
+#view > :last-child,#view > :last-child > .card:last-child{margin-bottom:0}
+body:has(.fab.on) .page{padding-bottom:110px}
 </style>
 </head>
 <body>
