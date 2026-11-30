@@ -1,0 +1,2040 @@
+openapi: 3.1.0
+info:
+  title: Font de Dades · API del CAT
+  version: 0.2.1-esborrany
+  summary: Contrato Frontend ↔ Backend (tarea B2, fase 1)
+  description: |
+    Borrador del contrato de la API para la herramienta de informes del Consorci d'Aigües de Tarragona.
+
+    **Base:** especificación funcional (`03`), E-R unificado v1.0 y `esquema-cat-v1.sql` (sin aprobar),
+    reparto de trabajo (`10`) y tabla R5 de Richard.
+
+    **Reglas del proyecto que la API hace cumplir en servidor** (además de en la BD):
+    1. Nada cambia sin confirmación: los cambios se proponen (`POST …/cambios`) y se confirman o descartan.
+    2. Las cifras las calcula el código; la IA solo redacta `resumen`.
+    3. Cada versión guarda sus parámetros (periodo, filtros, agrupación) y su resultado.
+    4. Cada cifra del resumen es trazable a su celda (`resumen_referencias`).
+    5. Solo se envían archivos aprobados; retornar exige comentario; un archivo enviado no cambia de decisión.
+
+    **Convenciones**
+    - Claves y valores de enumerados en castellano y en minúsculas, iguales que el esquema.
+      Los textos de pantalla (catalán y castellano) los pone el frontend con `t()`.
+    - Fechas en ISO 8601. Periodos mensuales: `YYYY-MM-01`.
+    - Volúmenes siempre en m³ (el esquema guarda `volumen_m3`); el frontend los muestra en hm³.
+    - Errores: objeto `Error` con `codigo` estable y `missatge` en catalán (y `mensaje` en castellano).
+    - Marcado `x-pendiente`: depende de una decisión todavía abierta (ver `propuesta-decisiones-R5.md`).
+    - Marcado `x-opcional`: solo se implementa si se confirma (por ejemplo, Missatgeria, B7).
+  contact:
+    name: Boubacar Seck (Backend)
+servers:
+  - url: https://api.fontdedades.example/v1
+    description: Ejemplo; el despliegue real lo decide DevOps (Dani)
+  - url: http://localhost:8000/v1
+    description: Local
+security:
+  - bearerAuth: []
+tags:
+  - name: Sessió
+  - name: Catàlegs
+  - name: Informes
+    description: F1–F8 del generador de informes
+  - name: Arxius
+    description: Carpeta vinculada, archivos y extracción IA/OCR
+  - name: Lots
+    description: Revisión por lotes y decisión por archivo
+  - name: Enviaments
+  - name: Tauler
+  - name: Administració
+  - name: Departament suggerit
+    description: "Vectorización (ER v1.1): el servicio propone el departamento de cada archivo antes de enviarlo"
+  - name: Missatgeria
+    description: "Opcional (B7): solo si el CAT no usa Teams o correo"
+
+paths:
+  # ------------------------------------------------------------------ Sessió
+  /yo:
+    get:
+      tags: [Sessió]
+      summary: Usuario actual con roles y preferencias
+      operationId: obtenerYo
+      responses:
+        "200":
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    patch:
+      tags: [Sessió]
+      summary: Cambiar idioma, tema, preferencias o ruta del archivador
+      operationId: actualizarYo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PreferenciasUsuario" }
+      responses:
+        "200":
+          description: Preferencias guardadas
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+        "422": { $ref: "#/components/responses/Validacion" }
+
+  # ------------------------------------------------------------------ Catàlegs
+  /departamentos:
+    get:
+      tags: [Catàlegs]
+      summary: Departamentos
+      operationId: listarDepartamentos
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Departamento" }
+  /comarcas:
+    get:
+      tags: [Catàlegs]
+      summary: Comarcas
+      operationId: listarComarcas
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Comarca" }
+  /consorciados:
+    get:
+      tags: [Catàlegs]
+      summary: Consorciados (municipios e industrias), para filtros y para la zona de un archivo
+      operationId: listarConsorciados
+      parameters:
+        - { name: comarca_id, in: query, schema: { type: integer } }
+        - { name: tipo, in: query, schema: { $ref: "#/components/schemas/TipoConsorciado" } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Consorciado" }
+  /puntos-entrega:
+    get:
+      tags: [Catàlegs]
+      summary: Puntos de entrega (filtro F3)
+      operationId: listarPuntosEntrega
+      parameters:
+        - { name: comarca_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PuntoEntrega" }
+  /plantillas:
+    get:
+      tags: [Catàlegs]
+      summary: Plantillas de informe
+      operationId: listarPlantillas
+      parameters:
+        - { name: departamento_id, in: query, schema: { type: integer } }
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/EstadoPlantilla" } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Plantilla" }
+  /plantillas/{plantilla_id}:
+    parameters:
+      - $ref: "#/components/parameters/PlantillaId"
+    get:
+      tags: [Catàlegs]
+      summary: Detalle de una plantilla (secciones y destinatarios)
+      operationId: obtenerPlantilla
+      responses:
+        "200":
+          description: Plantilla
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plantilla" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+    patch:
+      tags: [Administració]
+      summary: Editar plantilla (solo admin)
+      operationId: actualizarPlantilla
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlantillaCambios" }
+      responses:
+        "200":
+          description: Plantilla actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plantilla" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+
+  # ------------------------------------------------------------------ Informes (F1–F8)
+  /informes:
+    get:
+      tags: [Informes]
+      summary: Informes visibles para el usuario
+      operationId: listarInformes
+      parameters:
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/EstadoInforme" } }
+        - { name: plantilla_id, in: query, schema: { type: integer } }
+        - { name: autor_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/PorPagina"
+      responses:
+        "200":
+          description: Página de informes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [datos, total]
+                properties:
+                  datos:
+                    type: array
+                    items: { $ref: "#/components/schemas/InformeResumen" }
+                  total: { type: integer }
+    post:
+      tags: [Informes]
+      summary: Crear informe y generar la versión 1 (F1, F2, F3, F4, F6)
+      description: |
+        Calcula la tabla con código a partir de los datos del periodo, aplica filtros y agrupación
+        y pide a la IA local el resumen. Devuelve el informe con su versión 1.
+
+        **Criterios de aceptación**
+        - Solo entran datos del periodo elegido (F1).
+        - Si el rango empieza o acaba a mitad de mes, la respuesta incluye el aviso `MESES_ENTEROS` (F1).
+        - El total de la tabla es igual a la suma de sus filas (F2, F4).
+        - Al quitar las industrias, el total baja exactamente lo que sumaban (F3).
+        - Cada cifra del resumen aparece en `resumen_referencias` con su fila y columna (F6).
+      operationId: crearInforme
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InformeNuevo" }
+      responses:
+        "201":
+          description: Informe creado con su versión 1
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Informe" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /informes/{informe_id}:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+    get:
+      tags: [Informes]
+      summary: Informe con la versión actual, el cambio pendiente (si hay) y el seguimiento
+      operationId: obtenerInforme
+      responses:
+        "200":
+          description: Informe
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Informe" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+  /informes/{informe_id}/versiones:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+    get:
+      tags: [Informes]
+      summary: Historial de versiones (F7)
+      operationId: listarVersiones
+      responses:
+        "200":
+          description: Versiones, de la más nueva a la más antigua
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/VersionResumen" }
+  /informes/{informe_id}/versiones/{numero}:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+      - $ref: "#/components/parameters/NumeroVersion"
+    get:
+      tags: [Informes]
+      summary: Una versión con sus parámetros, tabla y resumen (también sirve para «Compara»)
+      operationId: obtenerVersion
+      responses:
+        "200":
+          description: Versión
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Version" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+  /informes/{informe_id}/versiones/{numero}/recuperar:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+      - $ref: "#/components/parameters/NumeroVersion"
+    post:
+      tags: [Informes]
+      summary: Recuperar una versión antigua (F7)
+      description: |
+        Crea una versión **nueva** con los parámetros y el resultado de la versión indicada; no borra nada.
+        «Desfés» en la interfaz es recuperar la versión anterior a la actual.
+      operationId: recuperarVersion
+      x-roles: [redactor]
+      responses:
+        "201":
+          description: Nueva versión creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Version" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /informes/{informe_id}/cambios:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+    get:
+      tags: [Informes]
+      summary: Cambios del informe (propuestos, confirmados y descartados)
+      operationId: listarCambios
+      parameters:
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/EstadoCambio" } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Cambio" }
+    post:
+      tags: [Informes]
+      summary: Proponer un cambio con controles o en lenguaje natural (F5)
+      description: |
+        Devuelve una **vista previa** (tabla nueva, tabla actual y diferencias). La versión actual no cambia
+        hasta que se confirma. Solo puede haber un cambio `propuesto` a la vez por informe.
+
+        Si se envía `peticion` sin parámetros, el servidor la traduce a parámetros
+        («Treu les indústries» → `filtros.tipo_consorciado = municipio`). La traducción la hace código con reglas
+        o la IA local, pero **las cifras de la vista previa las calcula el código**.
+      operationId: proponerCambio
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CambioNuevo" }
+      responses:
+        "201":
+          description: Cambio propuesto con vista previa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cambio" }
+        "409":
+          description: Ya hay un cambio pendiente (`CAMBIO_PENDIENTE`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: No se entiende la petición (`PETICION_NO_ENTENDIDA`) o parámetros no válidos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /informes/{informe_id}/cambios/{cambio_id}/confirmar:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+      - $ref: "#/components/parameters/CambioId"
+    post:
+      tags: [Informes]
+      summary: Confirmar el cambio pendiente (F5, F7)
+      description: Crea una versión nueva con los parámetros del cambio. Es la única forma de que cambie la versión actual.
+      operationId: confirmarCambio
+      x-roles: [redactor]
+      responses:
+        "201":
+          description: Nueva versión
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Version" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /informes/{informe_id}/cambios/{cambio_id}/descartar:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+      - $ref: "#/components/parameters/CambioId"
+    post:
+      tags: [Informes]
+      summary: Descartar el cambio pendiente (F5)
+      operationId: descartarCambio
+      x-roles: [redactor]
+      responses:
+        "200":
+          description: Cambio descartado; la versión actual no cambia
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cambio" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /informes/{informe_id}/exportaciones:
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+    get:
+      tags: [Informes]
+      summary: Exportaciones del informe (Arxivador)
+      operationId: listarExportacionesInforme
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Exportacion" }
+    post:
+      tags: [Informes]
+      summary: Exportar una versión a PDF, Excel o Word y guardarla en la carpeta (F8)
+      description: |
+        El archivo queda en la carpeta del usuario como `archivo` con `origen = app` y su fila de `exportacion`.
+        **Criterio:** el archivo tiene las mismas cifras que `Version.tabla`.
+      operationId: exportarInforme
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExportacionNueva" }
+      responses:
+        "201":
+          description: Exportación creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Exportacion" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /informes/{informe_id}/versiones/{numero}/comentarios:
+    x-pendiente: "Decisión 1 (comentarios por sección)"
+    parameters:
+      - $ref: "#/components/parameters/InformeId"
+      - $ref: "#/components/parameters/NumeroVersion"
+    get:
+      tags: [Informes]
+      summary: Comentarios del revisor por sección
+      operationId: listarComentarios
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ComentarioRevision" }
+    post:
+      tags: [Informes]
+      summary: Comentar una sección o responder a un comentario
+      operationId: crearComentario
+      x-roles: [revisor, redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComentarioNuevo" }
+      responses:
+        "201":
+          description: Comentario creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComentarioRevision" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /comentarios/{comentario_id}:
+    x-pendiente: "Decisión 1 (comentarios por sección)"
+    parameters:
+      - { name: comentario_id, in: path, required: true, schema: { type: integer } }
+    patch:
+      tags: [Informes]
+      summary: Marcar un comentario como aplicado
+      operationId: actualizarComentario
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [aplicado]
+              properties:
+                aplicado: { type: boolean }
+      responses:
+        "200":
+          description: Comentario actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComentarioRevision" }
+
+  # ------------------------------------------------------------------ Arxius
+  /carpetas:
+    get:
+      tags: [Arxius]
+      summary: Carpetas vinculadas del usuario
+      operationId: listarCarpetas
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Carpeta" }
+    post:
+      tags: [Arxius]
+      summary: Vincular una carpeta
+      operationId: crearCarpeta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ruta]
+              properties:
+                ruta: { type: string, examples: ["\\\\srv-cat\\informes\\2026"] }
+      responses:
+        "201":
+          description: Carpeta vinculada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Carpeta" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /carpetas/{carpeta_id}/sincronizar:
+    parameters:
+      - { name: carpeta_id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Arxius]
+      summary: Leer la carpeta y clasificar los archivos nuevos (IA/OCR local)
+      description: Trabajo en segundo plano; el estado se consulta en `GET /tareas/{tarea_id}`.
+      operationId: sincronizarCarpeta
+      responses:
+        "202":
+          description: Sincronización en marcha
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tarea" }
+  /tareas/{tarea_id}:
+    parameters:
+      - { name: tarea_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Arxius]
+      summary: Estado de un trabajo en segundo plano
+      operationId: obtenerTarea
+      responses:
+        "200":
+          description: Tarea
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tarea" }
+  /archivos:
+    get:
+      tags: [Arxius]
+      summary: Archivos de la carpeta con filtros
+      operationId: listarArchivos
+      parameters:
+        - { name: q, in: query, description: Texto en el nombre, schema: { type: string } }
+        - { name: tipo_documento, in: query, schema: { type: string } }
+        - { name: tematica, in: query, schema: { $ref: "#/components/schemas/Tematica" } }
+        - { name: comarca_id, in: query, schema: { type: integer } }
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/EstadoArchivo" } }
+        - { name: sin_lote, in: query, description: Solo archivos que se pueden meter en un lote, schema: { type: boolean } }
+        - { name: requiere_revision, in: query, schema: { type: boolean } }
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/PorPagina"
+      responses:
+        "200":
+          description: Página de archivos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [datos, total]
+                properties:
+                  datos:
+                    type: array
+                    items: { $ref: "#/components/schemas/Archivo" }
+                  total: { type: integer }
+    post:
+      tags: [Arxius]
+      summary: Subir un CSV o Excel de datos para un informe (paso 1 de Nou informe)
+      operationId: subirArchivo
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+                carpeta_id: { type: integer }
+      responses:
+        "201":
+          description: Archivo subido y validado (columnas data, punt_entrega, volum_m3)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Archivo" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /archivos/{archivo_id}:
+    parameters:
+      - $ref: "#/components/parameters/ArchivoId"
+    get:
+      tags: [Arxius]
+      summary: Ficha del archivo con lo que extrajo la IA
+      operationId: obtenerArchivo
+      responses:
+        "200":
+          description: Archivo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArchivoDetalle" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+    patch:
+      tags: [Arxius]
+      summary: Corregir la clasificación (periodo, tipo, zona) a mano
+      description: Al corregir, `requiere_revision` pasa a `false` y queda en la auditoría.
+      operationId: actualizarArchivo
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArchivoCambios" }
+      responses:
+        "200":
+          description: Archivo actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArchivoDetalle" }
+        "409":
+          description: El archivo está en un lote y ya tiene decisión (`ARCHIVO_BLOQUEADO`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /archivos/{archivo_id}/contenido:
+    parameters:
+      - $ref: "#/components/parameters/ArchivoId"
+    get:
+      tags: [Arxius]
+      summary: Descargar el archivo (redirige a una URL firmada de Storage)
+      operationId: descargarArchivo
+      responses:
+        "302":
+          description: Redirección a la URL firmada (caduca a los 5 minutos)
+          headers:
+            Location:
+              schema: { type: string, format: uri }
+  /filtros:
+    get:
+      tags: [Arxius]
+      summary: Filtros guardados del usuario
+      operationId: listarFiltros
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FiltroGuardado" }
+    post:
+      tags: [Arxius]
+      summary: Guardar un filtro
+      operationId: crearFiltro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, criterios]
+              properties:
+                nombre: { type: string }
+                plantilla_id: { type: [integer, "null"] }
+                criterios: { type: object, additionalProperties: true }
+      responses:
+        "201":
+          description: Filtro guardado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FiltroGuardado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /filtros/{filtro_id}:
+    parameters:
+      - { name: filtro_id, in: path, required: true, schema: { type: integer } }
+    delete:
+      tags: [Arxius]
+      summary: Borrar un filtro guardado
+      operationId: borrarFiltro
+      responses:
+        "204": { description: Borrado }
+
+  # ------------------------------------------------------------------ Lots
+  /lotes:
+    get:
+      tags: [Lots]
+      summary: Lotes donde el usuario es redactor o revisor (admin ve todos)
+      operationId: listarLotes
+      parameters:
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/EstadoLote" } }
+        - name: como
+          in: query
+          description: Filtrar por el papel del usuario en el lote
+          schema: { type: string, enum: [redactor, revisor] }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LoteResumen" }
+    post:
+      tags: [Lots]
+      summary: Crear un lote de revisión con archivos y revisor
+      description: |
+        **Reglas:** el revisor no puede ser el redactor (`REVISOR_ES_REDACTOR`); el revisor debe tener rol `revisor`;
+        un archivo no puede estar en dos lotes activos (`ARCHIVO_EN_OTRO_LOTE`). El código `L-AAAA-NNN` lo pone el servidor.
+      operationId: crearLote
+      x-roles: [redactor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoteNuevo" }
+      responses:
+        "201":
+          description: Lote creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lote" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /lotes/{lote_id}:
+    parameters:
+      - $ref: "#/components/parameters/LoteId"
+    get:
+      tags: [Lots]
+      summary: Detalle del lote con la decisión de cada archivo
+      operationId: obtenerLote
+      responses:
+        "200":
+          description: Lote
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lote" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+  /lotes/{lote_id}/anular:
+    parameters:
+      - $ref: "#/components/parameters/LoteId"
+    post:
+      tags: [Lots]
+      summary: Anular un lote sin decisiones (redactor del lote o admin)
+      operationId: anularLote
+      responses:
+        "200":
+          description: Lote anulado; sus archivos vuelven a poder entrar en otro lote
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lote" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /lotes/{lote_id}/archivos/{archivo_id}/decision:
+    parameters:
+      - $ref: "#/components/parameters/LoteId"
+      - $ref: "#/components/parameters/ArchivoId"
+    put:
+      tags: [Lots]
+      summary: Aprobar o retornar un archivo del lote (solo el revisor del lote)
+      description: |
+        **Reglas:** retornar exige comentario no vacío (`COMENTARIO_OBLIGATORIO`).
+        Un archivo ya enviado no cambia de decisión (`DECISION_BLOQUEADA`).
+        Al retornar, la redactora recibe el comentario (y un mensaje si existe Missatgeria).
+      operationId: decidirArchivo
+      x-roles: [revisor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DecisionNueva" }
+            examples:
+              aprobar: { value: { decision: aprobado } }
+              retornar:
+                value: { decision: retornado, comentario: "Falta el cabal mínim registrat durant la incidència." }
+      responses:
+        "200":
+          description: Decisión guardada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemLote" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+
+  # ------------------------------------------------------------------ Enviaments
+  /lotes/{lote_id}/envio-preparado:
+    parameters:
+      - $ref: "#/components/parameters/LoteId"
+    get:
+      tags: [Enviaments]
+      summary: Qué se puede enviar de este lote
+      description: Archivos aprobados y todavía no enviados, y destinatarios sugeridos por las plantillas.
+      operationId: prepararEnvio
+      responses:
+        "200":
+          description: Candidatos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EnvioPreparado" }
+  /envios:
+    get:
+      tags: [Enviaments]
+      summary: Historial de envíos
+      operationId: listarEnvios
+      parameters:
+        - { name: lote_id, in: query, schema: { type: integer } }
+        - { name: destinatario_id, in: query, schema: { type: integer } }
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/PorPagina"
+      responses:
+        "200":
+          description: Página de envíos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [datos, total]
+                properties:
+                  datos:
+                    type: array
+                    items: { $ref: "#/components/schemas/Envio" }
+                  total: { type: integer }
+    post:
+      tags: [Enviaments]
+      summary: Enviar archivos aprobados de un lote a uno o varios destinatarios
+      description: |
+        **Reglas:** al menos un archivo y un destinatario (`ENVIO_VACIO`); solo archivos aprobados del lote
+        (`ARCHIVO_NO_APROBADO`); un archivo no se envía dos veces al mismo destinatario; cada archivo tiene
+        que tener el departamento confirmado o cambiado (`DEPARTAMENTO_SIN_DECIDIR`).
+        Tras enviar, la decisión de esos archivos queda bloqueada.
+      operationId: crearEnvio
+      x-roles: [redactor]
+      x-pendiente: "Decisión 4 (cabecera de envío) y 11 (quién lanza el envío)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnvioNuevo" }
+      responses:
+        "201":
+          description: Envío creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Envio" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /envios/{envio_id}:
+    parameters:
+      - { name: envio_id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Enviaments]
+      summary: Detalle de un envío
+      operationId: obtenerEnvio
+      responses:
+        "200":
+          description: Envío
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Envio" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+
+  # ------------------------------------------------------------------ Departament suggerit (vectorización, ER v1.1)
+  /archivos/{archivo_id}/departamento-propuesto:
+    parameters:
+      - $ref: "#/components/parameters/ArchivoId"
+    get:
+      tags: [Departament suggerit]
+      summary: Departamento que propone el servicio para un archivo
+      description: |
+        Compara el embedding del archivo (media de sus fragmentos) con el perfil de cada departamento
+        (similitud del coseno) y devuelve el más parecido y una segunda opción.
+        Si todavía no hay propuesta, la calcula en el momento (si el archivo ya está vectorizado).
+      operationId: obtenerDepartamentoPropuesto
+      responses:
+        "200":
+          description: Propuesta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PropuestaDestino" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409":
+          description: El archivo todavía no está vectorizado (`SIN_VECTORIZAR`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /archivos/{archivo_id}/departamento-propuesto/confirmar:
+    parameters:
+      - $ref: "#/components/parameters/ArchivoId"
+    post:
+      tags: [Departament suggerit]
+      summary: Confirmar la propuesta o cambiarla por otro departamento (solo la redactora del lote)
+      description: |
+        Sin `departamento_id`, o con el mismo que el propuesto → `confirmado`. Con otro → `cambiado`.
+        La decisión alimenta el perfil del departamento final (aprende de las confirmaciones).
+      operationId: confirmarDepartamento
+      x-roles: [redactor]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                departamento_id: { type: integer }
+      responses:
+        "200":
+          description: Propuesta resuelta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PropuestaDestino" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /archivos/{archivo_id}/departamento-propuesto/deshacer:
+    parameters:
+      - $ref: "#/components/parameters/ArchivoId"
+    post:
+      tags: [Departament suggerit]
+      summary: Volver a dejar la propuesta pendiente (solo si el archivo no se ha enviado)
+      operationId: deshacerDepartamento
+      x-roles: [redactor]
+      responses:
+        "200":
+          description: Propuesta otra vez pendiente
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PropuestaDestino" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+  /lotes/{lote_id}/departamentos-propuestos:
+    parameters:
+      - $ref: "#/components/parameters/LoteId"
+    get:
+      tags: [Departament suggerit]
+      summary: Propuestas de los archivos aprobados y no enviados del lote (tarjeta «Per enviar»)
+      operationId: listarDepartamentosPropuestosLote
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PropuestaDestino" }
+  /vectorizacion/reprocesar:
+    post:
+      tags: [Departament suggerit]
+      summary: Volver a vectorizar archivos y recalcular perfiles (admin; tras cambiar de modelo)
+      operationId: reprocesarVectorizacion
+      x-roles: [admin]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                archivos_ids: { type: array, items: { type: integer }, description: Vacío = todos }
+                recalcular_perfiles: { type: boolean, default: true }
+      responses:
+        "202":
+          description: Trabajo en marcha
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tarea" }
+
+  # ------------------------------------------------------------------ Tauler y actividad
+  /tauler:
+    get:
+      tags: [Tauler]
+      summary: KPIs del periodo, equipo y próximos envíos
+      description: Las fórmulas de cada KPI las fija Izan (I5). Todos se calculan en servidor.
+      operationId: obtenerTauler
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+        - { name: departamento_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Tauler
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tauler" }
+  /tauler/personas/{usuario_id}:
+    parameters:
+      - $ref: "#/components/parameters/UsuarioId"
+    get:
+      tags: [Tauler]
+      summary: Ficha de una persona del equipo
+      operationId: obtenerFichaPersona
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Ficha
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FichaPersona" }
+  /actividad:
+    get:
+      tags: [Tauler]
+      summary: Actividad reciente visible para el usuario (sale de `auditoria`)
+      operationId: listarActividad
+      parameters:
+        - { name: limite, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Actividad" }
+
+  # ------------------------------------------------------------------ Administració
+  /usuarios:
+    get:
+      tags: [Administració]
+      summary: Usuarios (admin); los demás solo ven nombre, departamento y roles
+      operationId: listarUsuarios
+      parameters:
+        - { name: rol, in: query, schema: { $ref: "#/components/schemas/Rol" } }
+        - { name: departamento_id, in: query, schema: { type: integer } }
+        - { name: activo, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Usuario" }
+    post:
+      tags: [Administració]
+      summary: Invitar a un usuario (crea la cuenta en Supabase Auth)
+      description: El trigger `auth.users → usuario` (B3) crea su fila en el esquema.
+      operationId: invitarUsuario
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioNuevo" }
+      responses:
+        "201":
+          description: Usuario invitado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /usuarios/{usuario_id}:
+    parameters:
+      - $ref: "#/components/parameters/UsuarioId"
+    patch:
+      tags: [Administració]
+      summary: Cambiar roles, departamento o dar de baja (admin)
+      description: Un usuario debe tener al menos un rol (`SIN_ROLES`).
+      operationId: actualizarUsuario
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioCambios" }
+      responses:
+        "200":
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /destinatarios:
+    get:
+      tags: [Administració]
+      summary: Destinatarios con el número de envíos recibidos
+      operationId: listarDestinatarios
+      parameters:
+        - { name: activo, in: query, schema: { type: boolean } }
+        - { name: tipo, in: query, schema: { $ref: "#/components/schemas/TipoDestinatario" } }
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Destinatario" }
+    post:
+      tags: [Administració]
+      summary: Alta de destinatario (admin)
+      operationId: crearDestinatario
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DestinatarioNuevo" }
+      responses:
+        "201":
+          description: Destinatario creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Destinatario" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+  /destinatarios/{destinatario_id}:
+    parameters:
+      - { name: destinatario_id, in: path, required: true, schema: { type: integer } }
+    patch:
+      tags: [Administració]
+      summary: Editar o desactivar un destinatario (admin)
+      operationId: actualizarDestinatario
+      x-roles: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DestinatarioCambios" }
+      responses:
+        "200":
+          description: Destinatario actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Destinatario" }
+    delete:
+      tags: [Administració]
+      summary: Borrar un destinatario sin envíos (admin)
+      description: Si ya ha recibido envíos responde `409 DESTINATARIO_CON_ENVIOS`; en ese caso se desactiva con PATCH.
+      operationId: borrarDestinatario
+      x-roles: [admin]
+      responses:
+        "204": { description: Borrado }
+        "409": { $ref: "#/components/responses/Conflicto" }
+
+  # ------------------------------------------------------------------ Missatgeria (B7, opcional)
+  /hilos:
+    x-opcional: "B7: solo si el CAT no usa Teams o correo (duda 8)"
+    get:
+      tags: [Missatgeria]
+      summary: Conversaciones del usuario con el número de no leídos
+      operationId: listarHilos
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Hilo" }
+  /hilos/{hilo_id}/mensajes:
+    x-opcional: "B7"
+    parameters:
+      - { name: hilo_id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Missatgeria]
+      summary: Mensajes de una conversación
+      operationId: listarMensajes
+      responses:
+        "200":
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Mensaje" }
+  /mensajes:
+    x-opcional: "B7"
+    post:
+      tags: [Missatgeria]
+      summary: Enviar un mensaje (nuevo hilo o respuesta)
+      operationId: enviarMensaje
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MensajeNuevo" }
+      responses:
+        "201":
+          description: Mensaje enviado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mensaje" }
+  /mensajes/{mensaje_id}/leido:
+    x-opcional: "B7"
+    parameters:
+      - { name: mensaje_id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Missatgeria]
+      summary: Marcar como leído
+      operationId: marcarLeido
+      responses:
+        "204": { description: Marcado }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token de Supabase Auth. El servidor lee `sub` como `usuario.id`.
+
+  parameters:
+    InformeId: { name: informe_id, in: path, required: true, schema: { type: integer } }
+    NumeroVersion: { name: numero, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    CambioId: { name: cambio_id, in: path, required: true, schema: { type: integer } }
+    ArchivoId: { name: archivo_id, in: path, required: true, schema: { type: integer } }
+    LoteId: { name: lote_id, in: path, required: true, schema: { type: integer } }
+    PlantillaId: { name: plantilla_id, in: path, required: true, schema: { type: integer } }
+    UsuarioId: { name: usuario_id, in: path, required: true, schema: { type: string, format: uuid } }
+    Pagina: { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    PorPagina: { name: por_pagina, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+
+  responses:
+    NoAutenticado:
+      description: Falta el token o ha caducado (`NO_AUTENTICADO`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    SinPermiso:
+      description: El usuario no tiene el rol o no participa (`SIN_PERMISO`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NoEncontrado:
+      description: No existe o no es visible para el usuario (`NO_ENCONTRADO`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflicto:
+      description: Rompe una regla de estado (ver `codigo`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Validacion:
+      description: Datos no válidos (ver `codigo` y `campos`)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    # ---------- enumerados (iguales que el esquema v1.0)
+    Rol: { type: string, enum: [redactor, revisor, admin] }
+    Idioma: { type: string, enum: [ca, es] }
+    Tema: { type: string, enum: [claro, oscuro, sistema] }
+    TipoConsorciado: { type: string, enum: [municipio, industria] }
+    EstadoInforme:
+      type: string
+      description: |
+        Clave del esquema → texto de pantalla: borrador → Esborrany · generado → A la carpeta ·
+        en_revision → En revisió · aprobado → Aprovat · retornado → Retornat · enviado → Enviat.
+      enum: [borrador, generado, en_revision, aprobado, retornado, enviado]
+    EstadoLote: { type: string, enum: [abierto, en_revision, cerrado, anulado] }
+    Decision: { type: string, enum: [pendiente, aprobado, retornado] }
+    EstadoEnvio: { type: string, enum: [preparado, enviado, fallido, cancelado] }
+    Formato: { type: string, enum: [pdf, xlsx, docx] }
+    TipoCambio: { type: string, enum: [filtro, agrupacion, periodo, texto] }
+    EstadoCambio: { type: string, enum: [propuesto, confirmado, descartado] }
+    TipoDestinatario: { type: string, enum: [direccion, junta, asamblea, sanidad, aca, consorciado, otro] }
+    EstadoPlantilla:
+      type: string
+      description: "Propuesta de la decisión 7: sustituye al booleano `activa`."
+      enum: [esborrany, activa, inactiva]
+    Periodicidad: { type: string, enum: [mensual, trimestral, anual, eventual] }
+    Agrupacion: { type: string, enum: [comarca, tipo_consorciado, punto_entrega, mes] }
+    EstadoArchivo:
+      type: string
+      description: Estado del archivo en el flujo, derivado de su clasificación y de su lote.
+      enum: [sin_clasificar, revisar, sin_lote, en_revision, aprobado, retornado, enviado]
+    Tematica:
+      type: string
+      description: "Propuesta de la decisión 3: temática del documento (antes «sector» en la maqueta)."
+      enum: [qualitat, reactius, explotacio, sequera, facturacio, energia, inversions, altres]
+
+    # ---------- error
+    Error:
+      type: object
+      required: [codigo, missatge]
+      properties:
+        codigo:
+          type: string
+          description: Código estable para el frontend
+          examples: [COMENTARIO_OBLIGATORIO]
+          enum:
+            - NO_AUTENTICADO
+            - SIN_PERMISO
+            - NO_ENCONTRADO
+            - VALIDACION
+            - PERIODO_SIN_DATOS
+            - CAMBIO_PENDIENTE
+            - PETICION_NO_ENTENDIDA
+            - REVISOR_ES_REDACTOR
+            - REVISOR_SIN_ROL
+            - ARCHIVO_EN_OTRO_LOTE
+            - ARCHIVO_BLOQUEADO
+            - LOTE_CON_DECISIONES
+            - COMENTARIO_OBLIGATORIO
+            - DECISION_BLOQUEADA
+            - ENVIO_VACIO
+            - ARCHIVO_NO_APROBADO
+            - DESTINATARIO_CON_ENVIOS
+            - SIN_VECTORIZAR
+            - DEPARTAMENTO_SIN_DECIDIR
+            - PROPUESTA_YA_RESUELTA
+            - EMAIL_REPETIDO
+            - SIN_ROLES
+        missatge: { type: string, description: Texto en catalán para la interfaz }
+        mensaje: { type: string, description: Texto en castellano }
+        campos:
+          type: object
+          description: Errores por campo (clave = nombre del campo)
+          additionalProperties: { type: string }
+      examples:
+        - codigo: COMENTARIO_OBLIGATORIO
+          missatge: Escriu un comentari per poder retornar el fitxer.
+          mensaje: Escribe un comentario para poder retornar el archivo.
+
+    Aviso:
+      type: object
+      required: [codigo, missatge]
+      properties:
+        codigo: { type: string, examples: [MESES_ENTEROS] }
+        missatge: { type: string, examples: ["Les dades són mensuals: entren els mesos sencers."] }
+        mensaje: { type: string }
+
+    # ---------- catálogos
+    Departamento:
+      type: object
+      required: [id, codigo, nombre]
+      properties:
+        id: { type: integer }
+        codigo: { type: string, examples: [explotacio] }
+        nombre: { type: string, examples: [Explotació] }
+    Comarca:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: integer }
+        codigo: { type: [string, "null"] }
+        nombre: { type: string, examples: [Tarragonès] }
+    Consorciado:
+      type: object
+      required: [id, nombre, tipo, comarca_id]
+      properties:
+        id: { type: integer }
+        nombre: { type: string, examples: [Reus] }
+        tipo: { $ref: "#/components/schemas/TipoConsorciado" }
+        comarca_id: { type: integer }
+    PuntoEntrega:
+      type: object
+      required: [id, nombre, consorciado_id]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        deposito: { type: [string, "null"] }
+        consorciado_id: { type: integer }
+        comarca_id: { type: integer, description: Derivada del consorciado }
+    SeccionPlantilla:
+      type: object
+      required: [orden, titulo, tipo]
+      properties:
+        orden: { type: integer }
+        titulo: { type: string, examples: [Reserves] }
+        tipo: { type: string, enum: [resumen, tabla, grafico, texto] }
+    Plantilla:
+      type: object
+      required: [id, codigo, nombre, departamento_id, periodicidad, estado, secciones]
+      properties:
+        id: { type: integer }
+        codigo: { type: string, examples: [subministrament] }
+        nombre: { type: string, examples: [Subministrament mensual] }
+        departamento_id: { type: integer }
+        periodicidad: { $ref: "#/components/schemas/Periodicidad" }
+        estado: { $ref: "#/components/schemas/EstadoPlantilla" }
+        tipo_informe:
+          type: string
+          enum: [dades, text]
+          description: "dades = tabla calculada (Subministrament); text = informe por secciones (Sequera, Memòria…)"
+        secciones:
+          type: array
+          items: { $ref: "#/components/schemas/SeccionPlantilla" }
+        revisor_defecto_id:
+          type: [string, "null"]
+          format: uuid
+          x-pendiente: Decisión 7
+        destinatarios:
+          type: array
+          items: { $ref: "#/components/schemas/Destinatario" }
+        ultimo_envio: { type: [string, "null"], format: date-time, description: Calculado }
+    PlantillaCambios:
+      type: object
+      properties:
+        nombre: { type: string }
+        periodicidad: { $ref: "#/components/schemas/Periodicidad" }
+        estado: { $ref: "#/components/schemas/EstadoPlantilla" }
+        revisor_defecto_id: { type: [string, "null"], format: uuid }
+        destinatarios_ids: { type: array, items: { type: integer } }
+        secciones: { type: array, items: { $ref: "#/components/schemas/SeccionPlantilla" } }
+
+    # ---------- usuarios
+    UsuarioBreve:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string, examples: [Núria Valls] }
+        departamento: { type: [string, "null"], examples: [Explotació] }
+    Usuario:
+      type: object
+      required: [id, nombre, email, roles, idioma, tema, activo]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        email: { type: string, format: email }
+        departamento_id: { type: [integer, "null"] }
+        roles:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/Rol" }
+        idioma: { $ref: "#/components/schemas/Idioma" }
+        tema: { $ref: "#/components/schemas/Tema" }
+        preferencias: { type: object, additionalProperties: true }
+        ruta_archivador: { type: [string, "null"] }
+        activo: { type: boolean }
+        ultimo_acceso: { type: [string, "null"], format: date-time, description: "De auth.users.last_sign_in_at" }
+    PreferenciasUsuario:
+      type: object
+      properties:
+        idioma: { $ref: "#/components/schemas/Idioma" }
+        tema: { $ref: "#/components/schemas/Tema" }
+        preferencias: { type: object, additionalProperties: true }
+        ruta_archivador: { type: [string, "null"] }
+    UsuarioNuevo:
+      type: object
+      required: [nombre, email, roles]
+      properties:
+        nombre: { type: string }
+        email: { type: string, format: email }
+        departamento_id: { type: integer }
+        roles: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Rol" } }
+    UsuarioCambios:
+      type: object
+      properties:
+        departamento_id: { type: [integer, "null"] }
+        roles: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Rol" } }
+        activo: { type: boolean }
+
+    # ---------- informes
+    Filtros:
+      type: object
+      description: Filtros de F3. Vacío = sin filtro.
+      properties:
+        comarcas_ids: { type: array, items: { type: integer } }
+        tipo_consorciado: { $ref: "#/components/schemas/TipoConsorciado" }
+        punto_entrega_id: { type: [integer, "null"] }
+      examples:
+        - { comarcas_ids: [1, 2, 3], tipo_consorciado: municipio }
+    Parametros:
+      type: object
+      required: [periodo_inicio, periodo_fin]
+      description: Parámetros que guarda cada versión (regla 3). El periodo va por versión (decisión 6).
+      properties:
+        periodo_inicio: { type: string, format: date }
+        periodo_fin: { type: string, format: date }
+        periodo_comparado:
+          type: [object, "null"]
+          description: Periodo con el que se compara (por ejemplo, el mismo mes del año anterior)
+          properties:
+            inicio: { type: string, format: date }
+            fin: { type: string, format: date }
+        filtros: { $ref: "#/components/schemas/Filtros" }
+        agrupacion: { $ref: "#/components/schemas/Agrupacion" }
+        mostrar:
+          type: object
+          description: Qué ve el usuario (Mostra). No cambia cifras.
+          properties:
+            resumen: { type: boolean, default: true }
+            tabla: { type: boolean, default: true }
+            grafico: { type: boolean, default: true }
+    FilaTabla:
+      type: object
+      required: [clave, etiqueta, valores]
+      properties:
+        clave: { type: string, examples: [comarca:7] }
+        etiqueta: { type: string, examples: [Tarragonès] }
+        valores:
+          type: object
+          description: Por columna (volumen_m3, consorciados, variacion_pct, cuota_pct…)
+          additionalProperties: { type: [number, "null"] }
+    Tabla:
+      type: object
+      required: [columnas, filas, total]
+      properties:
+        columnas:
+          type: array
+          items:
+            type: object
+            required: [clave, unidad]
+            properties:
+              clave: { type: string, examples: [volumen_m3] }
+              unidad: { type: string, examples: [m3, "%", count] }
+        filas: { type: array, items: { $ref: "#/components/schemas/FilaTabla" } }
+        total: { $ref: "#/components/schemas/FilaTabla" }
+    ReferenciaResumen:
+      type: object
+      description: Une un trozo del resumen con su celda (regla 4, F6)
+      required: [inicio, fin, fila, columna]
+      properties:
+        inicio: { type: integer, description: Posición del primer carácter en `resumen` }
+        fin: { type: integer }
+        fila: { type: string, description: "`FilaTabla.clave` o `total`" }
+        columna: { type: string }
+    Version:
+      type: object
+      required: [numero, parametros, tabla, creado_en]
+      properties:
+        id: { type: integer }
+        numero: { type: integer }
+        parametros: { $ref: "#/components/schemas/Parametros" }
+        tabla: { $ref: "#/components/schemas/Tabla" }
+        resumen: { type: [string, "null"] }
+        resumen_referencias:
+          type: array
+          items: { $ref: "#/components/schemas/ReferenciaResumen" }
+        resumen_generado_por: { type: [string, "null"], examples: ["qwen3:8b"] }
+        secciones:
+          type: array
+          description: Solo en informes de tipo `text` (Sequera, Memòria…)
+          items:
+            type: object
+            required: [orden, titulo, texto]
+            properties:
+              orden: { type: integer }
+              titulo: { type: string }
+              idea_principal: { type: [string, "null"] }
+              texto: { type: string }
+        punts_clau:
+          type: array
+          description: Cifras clave del informe, cada una con la sección de la que sale (regla 4)
+          items:
+            type: object
+            required: [etiqueta, valor, seccion]
+            properties:
+              etiqueta: { type: string }
+              valor: { type: string }
+              detalle: { type: [string, "null"] }
+              seccion: { type: integer }
+        origen: { type: string, enum: [generado, cambio, recuperado] }
+        cambio_id: { type: [integer, "null"] }
+        creado_por: { $ref: "#/components/schemas/UsuarioBreve" }
+        creado_en: { type: string, format: date-time }
+    VersionResumen:
+      type: object
+      required: [numero, descripcion, creado_en]
+      properties:
+        numero: { type: integer }
+        descripcion: { type: string, examples: ["Agrupa per comarca", "Informe generat"] }
+        es_actual: { type: boolean }
+        creado_por: { $ref: "#/components/schemas/UsuarioBreve" }
+        creado_en: { type: string, format: date-time }
+    InformeNuevo:
+      type: object
+      required: [plantilla_id, parametros]
+      properties:
+        plantilla_id: { type: integer }
+        archivo_datos_id:
+          type: [integer, "null"]
+          description: CSV o Excel subido en el paso 1; si es null se usan los datos cargados del CAT
+        parametros: { $ref: "#/components/schemas/Parametros" }
+    InformeResumen:
+      type: object
+      required: [id, titulo, plantilla, estado, version_actual, actualizado_en]
+      properties:
+        id: { type: integer }
+        titulo: { type: string, examples: ["Subministrament, octubre 2026"] }
+        plantilla: { $ref: "#/components/schemas/Plantilla" }
+        autor: { $ref: "#/components/schemas/UsuarioBreve" }
+        estado: { $ref: "#/components/schemas/EstadoInforme" }
+        version_actual: { type: integer }
+        tiene_cambio_pendiente: { type: boolean }
+        actualizado_en: { type: string, format: date-time }
+    Informe:
+      allOf:
+        - $ref: "#/components/schemas/InformeResumen"
+        - type: object
+          properties:
+            version: { $ref: "#/components/schemas/Version" }
+            cambio_pendiente:
+              oneOf:
+                - $ref: "#/components/schemas/Cambio"
+                - type: "null"
+            lote:
+              type: [object, "null"]
+              properties:
+                id: { type: integer }
+                codigo: { type: string }
+            avisos:
+              type: array
+              items: { $ref: "#/components/schemas/Aviso" }
+            seguimiento:
+              type: array
+              items: { $ref: "#/components/schemas/Actividad" }
+    CambioNuevo:
+      type: object
+      description: Con controles (`parametros`) o en lenguaje natural (`peticion`), o las dos cosas
+      properties:
+        peticion: { type: string, examples: ["Treu les indústries"] }
+        parametros:
+          type: object
+          description: Solo lo que cambia respecto a la versión actual
+          properties:
+            periodo_inicio: { type: string, format: date }
+            periodo_fin: { type: string, format: date }
+            filtros: { $ref: "#/components/schemas/Filtros" }
+            agrupacion: { $ref: "#/components/schemas/Agrupacion" }
+            mostrar: { type: object, additionalProperties: { type: boolean } }
+      anyOf:
+        - required: [peticion]
+        - required: [parametros]
+    Diferencia:
+      type: object
+      required: [fila, columna, antes, despues]
+      properties:
+        fila: { type: string }
+        columna: { type: string }
+        antes: { type: [number, "null"] }
+        despues: { type: [number, "null"] }
+    Cambio:
+      type: object
+      required: [id, estado, tipo, peticion, version_origen, creado_en]
+      properties:
+        id: { type: integer }
+        estado: { $ref: "#/components/schemas/EstadoCambio" }
+        tipo: { $ref: "#/components/schemas/TipoCambio" }
+        peticion: { type: string }
+        interpretacion:
+          type: array
+          description: Lo que va a cambiar, en frases para la interfaz
+          items: { type: string }
+          examples: [["Filtre de tipus: només municipis", "Les 5 files de la taula i el total"]]
+        parametros_propuestos: { $ref: "#/components/schemas/Parametros" }
+        vista_previa:
+          type: object
+          description: Solo mientras está `propuesto`
+          properties:
+            tabla: { $ref: "#/components/schemas/Tabla" }
+            resumen: { type: [string, "null"] }
+            diferencias: { type: array, items: { $ref: "#/components/schemas/Diferencia" } }
+        version_origen: { type: integer }
+        version_resultado: { type: [integer, "null"] }
+        usuario: { $ref: "#/components/schemas/UsuarioBreve" }
+        creado_en: { type: string, format: date-time }
+        resuelto_en: { type: [string, "null"], format: date-time }
+    ExportacionNueva:
+      type: object
+      required: [formato]
+      properties:
+        formato: { $ref: "#/components/schemas/Formato" }
+        version_numero: { type: integer, description: Por defecto, la versión actual }
+        carpeta_id: { type: integer, description: Por defecto, la ruta del archivador del usuario }
+    Exportacion:
+      type: object
+      required: [archivo_id, formato, version_numero, nombre_archivo, ruta, creado_en]
+      properties:
+        archivo_id: { type: integer }
+        formato: { $ref: "#/components/schemas/Formato" }
+        version_numero: { type: integer }
+        nombre_archivo: { type: string, examples: [Subministrament_2026-10_v3.pdf] }
+        ruta: { type: string }
+        version_git: { type: [string, "null"] }
+        creado_por: { $ref: "#/components/schemas/UsuarioBreve" }
+        creado_en: { type: string, format: date-time }
+    ComentarioNuevo:
+      type: object
+      required: [seccion, texto]
+      properties:
+        seccion: { type: integer, description: "`orden` de la sección" }
+        texto: { type: string, minLength: 1 }
+        respuesta_a: { type: [integer, "null"] }
+    ComentarioRevision:
+      allOf:
+        - $ref: "#/components/schemas/ComentarioNuevo"
+        - type: object
+          required: [id, autor, aplicado, creado_en]
+          properties:
+            id: { type: integer }
+            autor: { $ref: "#/components/schemas/UsuarioBreve" }
+            aplicado: { type: boolean }
+            creado_en: { type: string, format: date-time }
+
+    # ---------- archivos
+    Carpeta:
+      type: object
+      required: [id, ruta, activa]
+      properties:
+        id: { type: integer }
+        ruta: { type: string }
+        ultima_sync: { type: [string, "null"], format: date-time }
+        activa: { type: boolean }
+        num_archivos: { type: integer }
+    Tarea:
+      type: object
+      required: [id, estado]
+      properties:
+        id: { type: string }
+        estado: { type: string, enum: [en_cola, en_curso, completada, fallida] }
+        progreso: { type: number, minimum: 0, maximum: 1 }
+        resultado:
+          type: [object, "null"]
+          properties:
+            nuevos: { type: integer }
+            clasificados: { type: integer }
+            requieren_revision: { type: integer }
+        error: { oneOf: [{ $ref: "#/components/schemas/Error" }, { type: "null" }] }
+    Archivo:
+      type: object
+      required: [id, nombre_archivo, origen, estado]
+      properties:
+        id: { type: integer }
+        nombre_archivo: { type: string, examples: [2026-INC-0006_El-Vendrell.pdf] }
+        mime: { type: [string, "null"] }
+        origen: { type: string, enum: [app, externo] }
+        tipo_documento:
+          type: [string, "null"]
+          description: Código del catálogo de tipos documentales (decisión 3)
+          examples: [incidencia_xarxa]
+        tematica: { oneOf: [{ $ref: "#/components/schemas/Tematica" }, { type: "null" }] }
+        periodo: { type: [string, "null"], format: date }
+        comarca: { oneOf: [{ $ref: "#/components/schemas/Comarca" }, { type: "null" }] }
+        consorciado:
+          oneOf: [{ $ref: "#/components/schemas/Consorciado" }, { type: "null" }]
+          description: Zona del documento (decisión 2)
+        estado: { $ref: "#/components/schemas/EstadoArchivo" }
+        lote: { type: [object, "null"], properties: { id: { type: integer }, codigo: { type: string } } }
+        requiere_revision: { type: boolean }
+        seleccionable: { type: boolean, description: "true si no está en un lote activo" }
+    CampoExtraido:
+      type: object
+      description: Contrato OCR → ETL (`campo`, `valor`, `confianza`, `fuente`)
+      required: [campo, valor, confianza]
+      properties:
+        campo: { type: string, examples: [fecha] }
+        valor: { description: "null si la IA no lo encuentra (se marca «revísala»)" }
+        confianza: { type: number, minimum: 0, maximum: 100 }
+        fuente: { type: [string, "null"], description: Fragmento del texto original de donde sale }
+        validado_contra_texto: { type: boolean, description: "I7: aparece en el texto original" }
+    ArchivoDetalle:
+      allOf:
+        - $ref: "#/components/schemas/Archivo"
+        - type: object
+          properties:
+            tamano_bytes: { type: [integer, "null"] }
+            ocr_confianza: { type: [number, "null"] }
+            motor: { type: [string, "null"], examples: [tesseract, paddleocr, paddleocr-vl, directo] }
+            modelo_ia: { type: [string, "null"], examples: ["qwen3:8b"] }
+            campos: { type: array, items: { $ref: "#/components/schemas/CampoExtraido" } }
+            resumen_ia: { type: [string, "null"] }
+            datos_ia:
+              type: array
+              items:
+                type: object
+                properties:
+                  dada: { type: string }
+                  valor: { type: string }
+                  unidad: { type: [string, "null"] }
+            alertas: { type: array, items: { type: string } }
+            texto_disponible: { type: boolean, description: "Hay texto extraído guardado (decisión 8)" }
+    ArchivoCambios:
+      type: object
+      properties:
+        periodo: { type: [string, "null"], format: date }
+        tipo_documento: { type: [string, "null"] }
+        consorciado_id: { type: [integer, "null"] }
+        comarca_id: { type: [integer, "null"] }
+    FiltroGuardado:
+      type: object
+      required: [id, nombre, criterios]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        plantilla_id: { type: [integer, "null"] }
+        criterios: { type: object, additionalProperties: true }
+
+    # ---------- lotes
+    LoteNuevo:
+      type: object
+      required: [archivos_ids, revisor_id]
+      properties:
+        archivos_ids: { type: array, minItems: 1, items: { type: integer }, uniqueItems: true }
+        revisor_id: { type: string, format: uuid }
+        mensaje: { type: [string, "null"], description: "Nota para el revisor (decisión 9)" }
+        fecha_limite: { type: [string, "null"], format: date, description: "Plazo de revisión (decisión 9)" }
+    ItemLote:
+      type: object
+      required: [archivo, decision, enviado]
+      properties:
+        archivo: { $ref: "#/components/schemas/Archivo" }
+        decision: { $ref: "#/components/schemas/Decision" }
+        comentario: { type: [string, "null"] }
+        decidido_por: { oneOf: [{ $ref: "#/components/schemas/UsuarioBreve" }, { type: "null" }] }
+        decidido_en: { type: [string, "null"], format: date-time }
+        anadido_en: { type: string, format: date-time }
+        enviado: { type: boolean, description: "Si es true, la decisión ya no se puede cambiar" }
+    LoteResumen:
+      type: object
+      required: [id, codigo, estado, redactor, revisor, creado_en, progreso]
+      properties:
+        id: { type: integer }
+        codigo: { type: string, pattern: "^L-\\d{4}-\\d{3}$", examples: [L-2026-002] }
+        estado: { $ref: "#/components/schemas/EstadoLote" }
+        redactor: { $ref: "#/components/schemas/UsuarioBreve" }
+        revisor: { $ref: "#/components/schemas/UsuarioBreve" }
+        fecha_limite: { type: [string, "null"], format: date }
+        creado_en: { type: string, format: date-time }
+        progreso:
+          type: object
+          required: [aprobados, retornados, pendientes]
+          properties:
+            aprobados: { type: integer }
+            retornados: { type: integer }
+            pendientes: { type: integer }
+            enviados: { type: integer }
+    Lote:
+      allOf:
+        - $ref: "#/components/schemas/LoteResumen"
+        - type: object
+          properties:
+            mensaje: { type: [string, "null"] }
+            items: { type: array, items: { $ref: "#/components/schemas/ItemLote" } }
+            puede_decidir: { type: boolean, description: "true si el usuario es el revisor y el lote no está cerrado" }
+            enviables: { type: integer, description: Archivos aprobados todavía no enviados }
+    DecisionNueva:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [aprobado, retornado] }
+        comentario: { type: [string, "null"] }
+      if:
+        properties: { decision: { const: retornado } }
+      then:
+        required: [comentario]
+        properties: { comentario: { type: string, minLength: 1 } }
+
+    # ---------- envíos
+    Destinatario:
+      type: object
+      required: [id, nombre, tipo, email, activo]
+      properties:
+        id: { type: integer }
+        nombre: { type: string, examples: [Agència de Salut Pública] }
+        tipo: { $ref: "#/components/schemas/TipoDestinatario" }
+        email: { type: string, format: email }
+        activo: { type: boolean }
+        num_envios: { type: integer, description: Si es mayor que 0 no se puede borrar }
+    DestinatarioNuevo:
+      type: object
+      required: [nombre, tipo, email]
+      properties:
+        nombre: { type: string, minLength: 1 }
+        tipo: { $ref: "#/components/schemas/TipoDestinatario" }
+        email: { type: string, format: email }
+    DestinatarioCambios:
+      type: object
+      properties:
+        nombre: { type: string, minLength: 1 }
+        tipo: { $ref: "#/components/schemas/TipoDestinatario" }
+        email: { type: string, format: email }
+        activo: { type: boolean }
+    EnvioPreparado:
+      type: object
+      required: [lote_id, archivos, destinatarios_sugeridos]
+      properties:
+        lote_id: { type: integer }
+        archivos:
+          type: array
+          description: Solo aprobados y no enviados
+          items: { $ref: "#/components/schemas/Archivo" }
+        departamentos:
+          type: array
+          description: Propuesta de departamento de cada archivo; todas tienen que estar decididas para enviar
+          items: { $ref: "#/components/schemas/PropuestaDestino" }
+        destinatarios_sugeridos:
+          type: array
+          description: Los de las plantillas de los archivos
+          items: { $ref: "#/components/schemas/Destinatario" }
+    EnvioNuevo:
+      type: object
+      required: [lote_id, archivos_ids, destinatarios_ids]
+      properties:
+        lote_id: { type: integer }
+        archivos_ids: { type: array, minItems: 1, items: { type: integer }, uniqueItems: true }
+        destinatarios_ids: { type: array, minItems: 1, items: { type: integer }, uniqueItems: true }
+        canal: { type: string, default: email, enum: [email] }
+    Envio:
+      type: object
+      required: [id, codigo, lote, fecha, archivos, destinatarios]
+      properties:
+        id: { type: integer }
+        codigo: { type: string, pattern: "^E-\\d{4}-\\d{3}$", examples: [E-2026-001], x-pendiente: Decisión 4 }
+        lote: { type: object, properties: { id: { type: integer }, codigo: { type: string } } }
+        fecha: { type: string, format: date-time }
+        creado_por: { $ref: "#/components/schemas/UsuarioBreve" }
+        archivos: { type: array, items: { $ref: "#/components/schemas/Archivo" } }
+        destinatarios:
+          type: array
+          items:
+            type: object
+            required: [destinatario, estado]
+            properties:
+              destinatario: { $ref: "#/components/schemas/Destinatario" }
+              estado: { $ref: "#/components/schemas/EstadoEnvio" }
+              enviado_en: { type: [string, "null"], format: date-time }
+              error: { type: [string, "null"] }
+
+    # ---------- departamento propuesto (vectorización, ER v1.1)
+    EstadoPropuesta:
+      type: string
+      description: "pendiente → «suggerit» sin decidir; confirmado → «suggerit»; cambiado → «canviat»"
+      enum: [pendiente, confirmado, cambiado]
+    OpcionDepartamento:
+      type: object
+      required: [departamento, puntuacion]
+      properties:
+        departamento: { $ref: "#/components/schemas/Departamento" }
+        puntuacion: { type: number, minimum: 0, maximum: 100, description: "% de coincidencia (similitud del coseno × 100)" }
+    PropuestaDestino:
+      type: object
+      required: [archivo_id, estado, propuesta, umbral, confianza_baja]
+      properties:
+        id: { type: integer }
+        archivo_id: { type: integer }
+        estado: { $ref: "#/components/schemas/EstadoPropuesta" }
+        propuesta:
+          oneOf: [{ $ref: "#/components/schemas/OpcionDepartamento" }, { type: "null" }]
+          description: null si el archivo no está vectorizado y el departamento se eligió a mano
+        alternativa:
+          oneOf: [{ $ref: "#/components/schemas/OpcionDepartamento" }, { type: "null" }]
+          description: Segunda opción; la interfaz la enseña cuando `confianza_baja` es true
+        umbral: { type: number, default: 75, description: Por debajo, la propuesta sale en amarillo }
+        confianza_baja: { type: boolean }
+        departamento_final: { oneOf: [{ $ref: "#/components/schemas/Departamento" }, { type: "null" }] }
+        confirmado_por: { oneOf: [{ $ref: "#/components/schemas/UsuarioBreve" }, { type: "null" }] }
+        confirmado_en: { type: [string, "null"], format: date-time }
+        modelo_embedding: { type: string, examples: ["bge-m3"] }
+        puede_decidir: { type: boolean, description: "true si el usuario es la redactora del lote y el archivo no se ha enviado" }
+
+    # ---------- tauler
+    Kpi:
+      type: object
+      required: [clave, valor]
+      properties:
+        clave: { type: string, examples: [informes_enviados, dentro_de_plazo, pendientes_revision, dias_medios_preparacion] }
+        valor: { type: number }
+        de: { type: [number, "null"], description: "Denominador, si lo hay (36 de 38)" }
+        comparado: { type: [number, "null"], description: Mismo periodo del año anterior }
+    Tauler:
+      type: object
+      required: [kpis, equipo, proximos_envios]
+      properties:
+        kpis: { type: array, items: { $ref: "#/components/schemas/Kpi" } }
+        equipo:
+          type: array
+          items:
+            type: object
+            properties:
+              usuario: { $ref: "#/components/schemas/UsuarioBreve" }
+              informes: { type: integer }
+              dentro_de_plazo_pct: { type: number }
+              dias_medios: { type: number }
+        proximos_envios:
+          type: array
+          items:
+            type: object
+            properties:
+              fecha: { type: string, format: date }
+              plantilla: { type: string }
+              periodo: { type: string }
+              destinatarios: { type: array, items: { type: string } }
+              informe_id: { type: [integer, "null"] }
+    FichaPersona:
+      type: object
+      required: [usuario, kpis, por_mes]
+      properties:
+        usuario: { $ref: "#/components/schemas/UsuarioBreve" }
+        kpis: { type: array, items: { $ref: "#/components/schemas/Kpi" } }
+        por_mes:
+          type: array
+          items:
+            type: object
+            properties:
+              mes: { type: string, format: date }
+              enviados: { type: integer }
+        ultimos_informes: { type: array, items: { $ref: "#/components/schemas/InformeResumen" } }
+    Actividad:
+      type: object
+      required: [id, accion, entidad, creado_en]
+      properties:
+        id: { type: integer }
+        actor: { oneOf: [{ $ref: "#/components/schemas/UsuarioBreve" }, { type: "null" }] }
+        accion: { type: string, examples: [informe_generado, cambio_confirmado, archivo_retornado, envio_enviado] }
+        entidad: { type: string, examples: [informe, lote_revision, envio] }
+        entidad_id: { type: string }
+        datos: { type: object, additionalProperties: true }
+        creado_en: { type: string, format: date-time }
+
+    # ---------- mensajería (B7, opcional)
+    Hilo:
+      type: object
+      required: [id, participantes, no_leidos, ultimo_mensaje_en]
+      properties:
+        id: { type: integer }
+        participantes: { type: array, items: { $ref: "#/components/schemas/UsuarioBreve" } }
+        informe_id: { type: [integer, "null"] }
+        lote_id: { type: [integer, "null"] }
+        no_leidos: { type: integer }
+        ultimo_mensaje: { type: [string, "null"] }
+        ultimo_mensaje_en: { type: string, format: date-time }
+    Mensaje:
+      type: object
+      required: [id, hilo_id, remitente, cuerpo, creado_en]
+      properties:
+        id: { type: integer }
+        hilo_id: { type: integer }
+        remitente: { $ref: "#/components/schemas/UsuarioBreve" }
+        cuerpo: { type: string }
+        leido: { type: boolean }
+        creado_en: { type: string, format: date-time }
+    MensajeNuevo:
+      type: object
+      required: [cuerpo]
+      properties:
+        hilo_id: { type: [integer, "null"], description: Null = conversación nueva }
+        destinatarios_ids: { type: array, items: { type: string, format: uuid }, description: Solo en conversación nueva }
+        informe_id: { type: [integer, "null"] }
+        lote_id: { type: [integer, "null"] }
+        cuerpo: { type: string, minLength: 1 }

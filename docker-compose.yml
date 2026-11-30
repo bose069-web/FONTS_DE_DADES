@@ -1,0 +1,13 @@
+# Postgres 16 amb pgvector per al desenvolupament local (usuari i contrasenya: postgres).
+# docker compose up -d   ·   docker compose down
+services:
+  bd:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - bd:/var/lib/postgresql/data
+volumes:
+  bd:

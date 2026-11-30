@@ -1,5 +1,97 @@
-# FONTS_DE_DADES
+# Font de Dades · frontend + backend
 
-Este repositorio es innecesario, no vamos a publicar nada.
+Richard Enrich · 27/11/2026
 
-Gracias
+Carpeta única amb la **maqueta v1.0** (frontend) connectada al **backend de Bouba** (FastAPI + PostgreSQL/Supabase).
+Tot són dades **sintètiques** i els enviaments estan en mode **simulat**.
+
+```
+font-de-dades/
+├── arrancar.sh            arrenca-ho tot en local
+├── docker-compose.yml     Postgres 16 + pgvector
+├── frontend/
+│   ├── index.html         la maqueta v1.0
+│   ├── config.js          on és l'API i com s'inicia la sessió
+│   └── api.js             connexió de la maqueta amb l'API
+└── backend/               el backend de Bouba tal com el va passar (app/, tests/, supabase/, openapi.yaml…)
+    ├── .env.dev           configuració local (sense Supabase)
+    └── scripts/
+        ├── servidor_dev.py   API + frontend + inici de sessió de desenvolupament   ← nou
+        ├── crear_bd.sh       crea la BD local amb esquema, migracions i dades      ← nou
+        └── datos_demo.py     lots, arxius i enviaments de demo via l'API           ← nou
+```
+
+**No he tocat res de `backend/app/`.** Només hi he afegit els tres scripts i `.env.dev`.
+
+## Arrencar-ho a Windows
+
+Cal Python 3.12+ i Docker Desktop iniciat. Obre PowerShell en aquesta carpeta i executa:
+
+```powershell
+.\arrancar.ps1
+```
+
+La primera vegada crea l'entorn virtual, instal·la les dependències i prepara PostgreSQL amb les dades sintètiques.
+Després obre **http://localhost:8000** i entra amb `nvalls`, `cmas` o `lsoler` (sense contrasenya).
+L'API es veu a **http://localhost:8000/docs**. Atura el servidor amb `Ctrl+C`; la base de dades continua a Docker.
+Les execucions següents conserven les dades. Per esborrar i tornar a crear la base de dades de demo:
+
+```powershell
+.\arrancar.ps1 -DeNou
+```
+
+## Arrencar-ho a Linux/macOS (local, uns 5 minuts)
+
+Cal Python 3.12+ i Docker (o un Postgres 15+ amb pgvector, usuari `postgres` / contrasenya `postgres`).
+
+```bash
+docker compose up -d                                   # 1. Postgres amb pgvector
+cd backend && python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && cd ..               # 2. dependències del backend
+bash arrancar.sh                                       # 3. BD + dades de demo + servidor
+```
+
+Obre **http://localhost:8000** i entra amb un dels accessos (`nvalls`, `cmas` o `lsoler`): en local no cal contrasenya.
+L'API es veu a http://localhost:8000/docs. `bash arrancar.sh --de-nou` torna a crear la BD des de zero.
+
+## Els tres modes del frontend (`frontend/config.js`)
+
+| Com s'obre | Què passa |
+|---|---|
+| Doble clic a `frontend/index.html` | **Maqueta sola**, com fins ara: dades al navegador, sense backend. |
+| `http://localhost:8000` (servidor_dev.py) | **Connectada a l'API local.** Sessió amb `POST /v1/dev/token` (només usuari). |
+| Publicada amb `API_URL` i `AUTH: "supabase"` | **Connectada a Supabase.** Correu i contrasenya de Supabase Auth; cal `SUPABASE_URL` i la clau pública `SUPABASE_ANON_KEY`. |
+
+## Què va per l'API i què no
+
+| Pantalla o acció | Estat |
+|---|---|
+| Inici de sessió, usuari actual i rols (`/yo`, `/usuarios`) | ✅ API |
+| Arxius (llista) i **crear un lot** | ✅ API |
+| Lots: llista, detall, **aprova** i **retorna amb comentari** | ✅ API |
+| Enviaments: «Per enviar», **departament proposat (Confirma / Canvia / Desfés)**, **envia**, historial | ✅ API (servei de Bouba amb pgvector) |
+| Destinataris: alta i baixa (admin) | ✅ API |
+| Informe → «Desa a la carpeta» o «Envia a revisió» | ✅ API, **només Subministrament mensual** (el backend encara no fa els informes amb seccions) |
+| Generar i canviar l'informe a la pantalla (F1–F7) | ⏳ Encara a la maqueta. L'API ja ho té (`/informes`, `/cambios`); és el pas següent |
+| Missatgeria, Tauler, Ajustos, edició d'usuaris | ⏳ A la maqueta: depenen de B7 i de les decisions 1, 8 i 10 de R5 |
+
+Com funciona `api.js`: després de cada acció torna a llegir l'API i ho converteix al format de la maqueta
+(`S.lotes`, `S.envios`, `S.destinatarios`, `S.rutas`, `USERS`, `ARCHIVOS`, `DEPTS`). Així les pantalles són les mateixes.
+Els errors surten en català o castellà, amb el text que dona el backend.
+
+## Proves fetes
+
+- Backend: `cd backend && pytest -q` → **50 passed** (necessita el Postgres de dalt).
+- Navegador, contra l'API local, amb els tres perfils, a 1920 px i en CA i ES, sense errors a la consola:
+  Núria confirma, canvia i desfà el departament, envia dos arxius i desa un informe en un lot nou;
+  Carles aprova i retorna; Laia dona d'alta i esborra un destinatari; la sessió es manté en recarregar.
+
+## Coses que he trobat (per a Bouba i Héctor)
+
+1. **Tornar a posar en un lot un arxiu retornat.** La maqueta ho deixa fer («Torna-ho al lot»), però l'API respon
+   `ARCHIVO_EN_OTRO_LOTE` perquè el lot original no està anul·lat. Cal decidir si es fa amb una ruta nova
+   (substituir l'arxiu dins del mateix lot) o si el retornat surt del lot.
+2. **Departament dels arxius sense vectors.** Si un arxiu no té fragments, la targeta diu «encara no s'ha analitzat»
+   i només deixa triar-lo a mà (el backend ho accepta). Amb les dades de demo tots en tenen.
+3. **Els vectors de la demo són sintètics** (`datos_demo.py`): a l'aplicació real els posarà l'ETL d'Izan amb Ollama.
+4. **`servidor_dev.py` és només per a local:** el token el signa amb el secret de `.env.dev`. A producció el dona Supabase.
