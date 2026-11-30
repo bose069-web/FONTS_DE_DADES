@@ -11,6 +11,9 @@ venv/
 .pgdata/
 almacen/
 
+# Exportaciones de muestra y carpetas locales del ETL (se regeneran)
+var/
+
 # OS / editors
 .DS_Store
 Thumbs.db
