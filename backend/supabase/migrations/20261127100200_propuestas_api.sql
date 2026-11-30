@@ -1,7 +1,7 @@
 -- Columnas que la API necesita y que el esquema v1.0 todavía no tiene.
 -- Autor: Boubacar Seck · 27/11/2026
--- ESTADO: PENDIENTE DE HÉCTOR (puntos 4, 6, 9, 11 y 13 de propuesta-decisiones-R5.md).
--- Si Héctor lo resuelve de otra forma, se cambia la API, no al revés.
+-- ESTADO: revisada (30/11/2026) sin cambios. Puntos 4, 6, 9, 11, 13 y 14
+-- de propuesta-decisiones-R5.md.
 
 -- 6 y 13 · Cada versión guarda todos sus parámetros (periodo incluido) y las
 -- referencias de cada cifra del resumen a su celda (regla 3 y regla 4).

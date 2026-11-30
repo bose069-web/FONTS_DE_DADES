@@ -33,8 +33,7 @@ try {
     }
 
     $sqlFiles = @(
-        (Join-Path $backend "tests\sql\00_stub_supabase.sql"),
-        (Join-Path $backend "tests\sql\10_esquema_v1_hector.sql")
+        (Join-Path $backend "tests\sql\00_stub_supabase.sql")
     )
     $sqlFiles += Get-ChildItem (Join-Path $backend "supabase\migrations") -Filter "*.sql" |
         Sort-Object Name |
