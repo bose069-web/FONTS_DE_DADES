@@ -21,7 +21,11 @@ class Config(BaseSettings):
     ollama_url: str = ""
     modelo_resumen: str = "qwen3:8b"
     modelo_embedding: str = "bge-m3"
-    umbral_departamento: float = 75.0
+    # Embeddings para el departamento propuesto (paquete fdd_datos de Izan):
+    #   ollama → Ollama en OLLAMA_URL (producción) · hashing → sin modelo, para tests y demo · vacío → sin IA
+    embeddings: str = "ollama"
+    # Si el 1.º departamento no saca al 2.º al menos este margen, la propuesta queda en blanco («revísala»).
+    margen_minimo: float = 0.02
 
     # Dónde se guardan los archivos exportados (F8) y la carpeta que se sincroniza.
     almacen_dir: Path = Path("./almacen")

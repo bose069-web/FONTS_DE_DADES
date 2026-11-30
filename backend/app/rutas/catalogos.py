@@ -40,12 +40,12 @@ class Preferencias(BaseModel):
 
 
 @r.get("/yo", tags=["Sessió"])
-def obtener_yo(c: Ctx = Depends(ctx)):
+def obtener_yo(c: Ctx = Depends(ctx, scope="function")):
     return _usuario_json(c, c.uno(_U + " where id = %s", (c.usuario_id,)))
 
 
 @r.patch("/yo", tags=["Sessió"])
-def actualizar_yo(body: Preferencias, c: Ctx = Depends(ctx)):
+def actualizar_yo(body: Preferencias, c: Ctx = Depends(ctx, scope="function")):
     cambios = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
     with c.sistema():  # la política de usuario solo deja escribir al admin; cada uno cambia lo suyo aquí
         for k, v in cambios.items():
@@ -56,17 +56,17 @@ def actualizar_yo(body: Preferencias, c: Ctx = Depends(ctx)):
 # ---- Catálogos --------------------------------------------------------------
 
 @r.get("/departamentos", tags=["Catàlegs"])
-def departamentos(c: Ctx = Depends(ctx)):
+def departamentos(c: Ctx = Depends(ctx, scope="function")):
     return c.todos("select id, codigo, nombre from departamento order by nombre")
 
 
 @r.get("/comarcas", tags=["Catàlegs"])
-def comarcas(c: Ctx = Depends(ctx)):
+def comarcas(c: Ctx = Depends(ctx, scope="function")):
     return c.todos("select id, codigo, nombre from comarca order by nombre")
 
 
 @r.get("/consorciados", tags=["Catàlegs"])
-def consorciados(comarca_id: int | None = None, tipo: str | None = None, c: Ctx = Depends(ctx)):
+def consorciados(comarca_id: int | None = None, tipo: str | None = None, c: Ctx = Depends(ctx, scope="function")):
     return c.todos(
         """select id, nombre, tipo::text as tipo, comarca_id, poblacion, activo from consorciado
            where (%s::smallint is null or comarca_id = %s) and (%s::text is null or tipo::text = %s) order by nombre""",
@@ -74,7 +74,7 @@ def consorciados(comarca_id: int | None = None, tipo: str | None = None, c: Ctx 
 
 
 @r.get("/puntos-entrega", tags=["Catàlegs"])
-def puntos(consorciado_id: int | None = None, c: Ctx = Depends(ctx)):
+def puntos(consorciado_id: int | None = None, c: Ctx = Depends(ctx, scope="function")):
     return c.todos("""select id, consorciado_id, nombre, deposito, activo from punto_entrega
                       where (%s::bigint is null or consorciado_id = %s) order by nombre""", (consorciado_id, consorciado_id))
 
@@ -91,12 +91,12 @@ _P = "select p.*, d.nombre as departamento from plantilla_informe p join departa
 
 
 @r.get("/plantillas", tags=["Catàlegs"])
-def plantillas(c: Ctx = Depends(ctx)):
+def plantillas(c: Ctx = Depends(ctx, scope="function")):
     return [_plantilla_json(c, p) for p in c.todos(_P + " order by p.nombre")]
 
 
 @r.get("/plantillas/{plantilla_id}", tags=["Catàlegs"])
-def plantilla(plantilla_id: int, c: Ctx = Depends(ctx)):
+def plantilla(plantilla_id: int, c: Ctx = Depends(ctx, scope="function")):
     p = c.uno(_P + " where p.id = %s", (plantilla_id,))
     if not p:
         raise ErrorApi("NO_ENCONTRADO")
@@ -110,7 +110,7 @@ class PlantillaCambios(BaseModel):
 
 
 @r.patch("/plantillas/{plantilla_id}", tags=["Catàlegs"])
-def actualizar_plantilla(plantilla_id: int, body: PlantillaCambios, c: Ctx = Depends(ctx)):
+def actualizar_plantilla(plantilla_id: int, body: PlantillaCambios, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "admin")
     if not c.uno("select 1 from plantilla_informe where id = %s", (plantilla_id,)):
         raise ErrorApi("NO_ENCONTRADO")
@@ -129,7 +129,7 @@ def actualizar_plantilla(plantilla_id: int, body: PlantillaCambios, c: Ctx = Dep
 # ---- Usuarios (admin) -------------------------------------------------------
 
 @r.get("/usuarios", tags=["Administració"])
-def listar_usuarios(rol: Rol | None = None, c: Ctx = Depends(ctx)):
+def listar_usuarios(rol: Rol | None = None, c: Ctx = Depends(ctx, scope="function")):
     """El admin ve la ficha completa. El resto ve nombre y roles de los activos (para elegir revisor)."""
     with c.sistema():
         filas = c.todos(_U + """ u where (%s::text is null or exists (select 1 from usuario_rol r
@@ -154,7 +154,7 @@ class UsuarioCambios(BaseModel):
 
 
 @r.patch("/usuarios/{usuario_id}", tags=["Administració"])
-def actualizar_usuario(usuario_id: str, body: UsuarioCambios, c: Ctx = Depends(ctx)):
+def actualizar_usuario(usuario_id: str, body: UsuarioCambios, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "admin")
     if not c.uno("select 1 from usuario where id::text = %s", (usuario_id,)):
         raise ErrorApi("NO_ENCONTRADO")
@@ -180,7 +180,7 @@ class UsuarioNuevo(BaseModel):
 
 
 @r.post("/usuarios", status_code=201, tags=["Administració"])
-def invitar_usuario(body: UsuarioNuevo, c: Ctx = Depends(ctx)):
+def invitar_usuario(body: UsuarioNuevo, c: Ctx = Depends(ctx, scope="function")):
     """Invita por Supabase Auth; el trigger B3 crea cat.usuario y aquí se ponen roles y departamento."""
     requiere(c, "admin")
     cfg = config()
@@ -211,13 +211,13 @@ class FiltroNuevo(BaseModel):
 
 
 @r.get("/filtros", tags=["Arxius"])
-def listar_filtros(c: Ctx = Depends(ctx)):
+def listar_filtros(c: Ctx = Depends(ctx, scope="function")):
     return c.todos("select id, nombre, plantilla_id, criterios, creado_en from filtro_guardado where usuario_id = %s order by nombre",
                    (c.usuario_id,))
 
 
 @r.post("/filtros", status_code=201, tags=["Arxius"])
-def crear_filtro(body: FiltroNuevo, c: Ctx = Depends(ctx)):
+def crear_filtro(body: FiltroNuevo, c: Ctx = Depends(ctx, scope="function")):
     if c.uno("select 1 from filtro_guardado where usuario_id = %s and nombre = %s", (c.usuario_id, body.nombre)):
         raise ErrorApi("VALIDACION", {"nombre": "Ja tens un filtre amb aquest nom."}, status=409)
     return c.uno("""insert into filtro_guardado (usuario_id, plantilla_id, nombre, criterios) values (%s, %s, %s, %s)
@@ -226,7 +226,7 @@ def crear_filtro(body: FiltroNuevo, c: Ctx = Depends(ctx)):
 
 
 @r.delete("/filtros/{filtro_id}", status_code=204, tags=["Arxius"])
-def borrar_filtro(filtro_id: int, c: Ctx = Depends(ctx)):
+def borrar_filtro(filtro_id: int, c: Ctx = Depends(ctx, scope="function")):
     if c.ejecutar("delete from filtro_guardado where id = %s and usuario_id = %s", (filtro_id, c.usuario_id)).rowcount == 0:
         raise ErrorApi("NO_ENCONTRADO")
     return Response(status_code=204)
@@ -235,7 +235,7 @@ def borrar_filtro(filtro_id: int, c: Ctx = Depends(ctx)):
 # ---- Actividad --------------------------------------------------------------
 
 @r.get("/actividad", tags=["Tauler"])
-def actividad(limite: int = 50, c: Ctx = Depends(ctx)):
+def actividad(limite: int = 50, c: Ctx = Depends(ctx, scope="function")):
     """La propia; el admin ve la de todo el equipo (políticas de auditoría de Héctor)."""
     filas = c.todos("select * from auditoria order by creado_en desc limit %s", (min(max(limite, 1), 200),))
     return [{"id": a["id"], "usuario": usuario_breve(c, a["actor_id"]), "entidad": a["entidad"], "entidad_id": a["entidad_id"],
