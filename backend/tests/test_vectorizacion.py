@@ -151,3 +151,12 @@ def test_fragmento_de_archivo_subido_sin_exportacion(sql):
     sql("insert into cat.fragmento (archivo_id, orden, tipo, texto, embedding, modelo_embedding) values (%s, 0, 'texto', 'escaneig', %s::vector, 'hashing-test')", (aid, v))
     assert sql("select count(*) from cat.fragmento where archivo_id = %s", (aid,)) == [(1,)]
     assert sql("select count(*) from cat.exportacion where archivo_id = %s", (aid,)) == [(0,)]
+
+
+def test_descripcion_de_obres_no_habla_de_inversiones():
+    """Sin muestras, una Obres que habla de «inversions» se quedaba los informes de Econòmic."""
+    from app.vectorizacion import V
+    assert V.DESCRIPCION["obres"] == V.DESCRIPCION["OBR"]
+    assert "inversi" not in V.DESCRIPCION["obres"].lower()
+    assert all(c in V.DESCRIPCION for c in ("explotacio", "qualitat", "economic", "energia",
+                                            "obres", "direccio", "sistemes"))
