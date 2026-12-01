@@ -15,13 +15,13 @@ uvicorn app.main:app --reload
 
 ## Base de datos (orden de las migraciones)
 
-1. `supabase/migrations/` (con Supabase: `supabase db push`):
+1. `supabase/migrations/` (en el Supabase del equipo, desde el SQL Editor: ver `docs/supabase-cambio-v11.md` antes de usar `supabase db push`):
    - `20261126000000_esquema_v1.sql` · esquema v1.0 de Héctor (`esquema-cat-v1.sql`).
    - `…100000_b1_permisos_api.sql` · permisos de `authenticated` sobre el esquema `cat`.
    - `…100100_b3_auth_usuario.sql` · trigger `auth.users → cat.usuario` (B3).
    - `…100200_propuestas_api.sql` · columnas y políticas de los puntos 4, 6, 9, 11, 13, 14 de la propuesta R5.
    - `…100300_v11_vectorizacion.sql` · pgvector (en `public`) y las tablas de vectorización de Izan (`db/schema/030`) en `cat`, con RLS. `fragmento.archivo_id` apunta a `archivo`.
-   - `…20261130100000_retornado_sale_del_lote_pendiente_hector.sql` · un archivo retornado se puede revisar en un lote nuevo. **Pendiente de Héctor.**
+   - `…20261130100000_retornado_sale_del_lote_pendiente_hector.sql` · un archivo retornado se puede revisar en un lote nuevo. Aplicada en Supabase el 01/12; **pendiente de que la revise Héctor.**
    - En Postgres local, antes de todo, `tests/sql/00_stub_supabase.sql` (imita `auth.users` y los roles). **En Supabase no se aplica.**
 2. `supabase/seed.sql` · datos **sintéticos** (5 usuarios de demo, 12 consorciados, 22 meses de suministro). Se genera con `python scripts/generar_seed.py`.
 
