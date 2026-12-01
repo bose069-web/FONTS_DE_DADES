@@ -15,13 +15,14 @@ uvicorn app.main:app --reload
 
 ## Base de datos (orden de las migraciones)
 
-1. Esquema v1.0 de Héctor (`esquema-cat-v1.sql`). Copia en `tests/sql/` solo para los tests.
-2. `supabase/migrations/`:
+1. `supabase/migrations/` (con Supabase: `supabase db push`):
+   - `20261126000000_esquema_v1.sql` · esquema v1.0 de Héctor (`esquema-cat-v1.sql`).
    - `…100000_b1_permisos_api.sql` · permisos de `authenticated` sobre el esquema `cat`.
    - `…100100_b3_auth_usuario.sql` · trigger `auth.users → cat.usuario` (B3).
-   - `…100200_propuestas_api_pendiente_hector.sql` · columnas y políticas de los puntos 4, 6, 9, 11, 13, 14 de la propuesta R5. **Pendiente de Héctor.**
-   - `…100300_v11_vectorizacion_pendiente_hector.sql` · pgvector, `fragmento`, `departamento_perfil`, `propuesta_destino` (E-R v1.1). **Pendiente de Héctor.**
-3. `supabase/seed.sql` · datos **sintéticos** (5 usuarios de demo, 12 consorciados, 22 meses de suministro). Se genera con `python scripts/generar_seed.py`.
+   - `…100200_propuestas_api.sql` · columnas y políticas de los puntos 4, 6, 9, 11, 13, 14 de la propuesta R5.
+   - `…100300_v11_vectorizacion.sql` · pgvector (en `public`), `fragmento`, `departamento_perfil`, `propuesta_destino` (E-R v1.1). `fragmento.archivo_id` apunta a `archivo`.
+   - En Postgres local, antes de todo, `tests/sql/00_stub_supabase.sql` (imita `auth.users` y los roles). **En Supabase no se aplica.**
+2. `supabase/seed.sql` · datos **sintéticos** (5 usuarios de demo, 12 consorciados, 22 meses de suministro). Se genera con `python scripts/generar_seed.py`.
 
 ## Cómo funciona la seguridad
 

@@ -1,7 +1,11 @@
 -- Vectorización y enrutado (E-R v1.1, figura 10)
 -- Autor: Boubacar Seck · 27/11/2026, a partir del E-R v1.1 de Izan
--- ESTADO: PENDIENTE DE HÉCTOR (él monta pgvector y las tablas). Está aquí
--- para que la API y los tests funcionen; si Héctor la cambia, manda la suya.
+-- ESTADO: revisada (30/11/2026). Cambios en la revisión:
+--   · fragmento.archivo_id apunta a `archivo(id)` y no a `exportacion`, para
+--     poder vectorizar también los archivos subidos (OCR) que necesita Izan.
+--     Una exportación sigue valiendo: su archivo_id es un id de `archivo`.
+--   · Si pgvector ya estaba activado desde el panel (esquema `extensions`), se
+--     mueve a `public` en vez de fallar en `public.vector`.
 --
 -- Diferencias con la figura 10:
 --   · propuesta_destino.archivo_id apunta a `archivo` (no solo a `exportacion`)
@@ -11,13 +15,21 @@
 --   · Valores de estado_propuesta: pendiente, confirmado, cambiado.
 --   · La dimensión 1024 vale para bge-m3 y multilingual-e5-large; nomic-embed-text da 768.
 
+-- pgvector tiene que estar en `public` (la API usa ::vector y public.vector).
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'vector'
+             and extnamespace <> 'public'::regnamespace) then
+    alter extension vector set schema public;
+  end if;
+end $$;
 create extension if not exists vector with schema public;
 
 create type cat.tipo_fragmento   as enum ('titulo', 'resumen', 'cuerpo', 'tabla');
 create type cat.estado_propuesta as enum ('pendiente', 'confirmado', 'cambiado');
 
 create table cat.fragmento (
-  archivo_id        bigint not null references cat.exportacion(archivo_id) on delete cascade,
+  archivo_id        bigint not null references cat.archivo(id) on delete cascade,
   orden             smallint not null,
   tipo              cat.tipo_fragmento not null default 'cuerpo',
   texto             text not null,
