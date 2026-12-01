@@ -12,9 +12,9 @@
  */
 window.FDD_CONFIG = {
   API_URL: "auto",
-  AUTH: "dev",
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  AUTH: "supabase",
+  SUPABASE_URL: "https://gjvnsuztxiostujuwuxo.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_zwEdR_N4W-s8c1_cZldGBA_hgiMrVke",
   EMAIL_DOMAIN: "cat.example"   // per poder entrar amb «nvalls» en lloc de «nvalls@cat.example»
 };
 
