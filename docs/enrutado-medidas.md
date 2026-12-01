@@ -43,6 +43,22 @@ muestras confirmadas por departamento se hacen 30 sorteos y se propone el resto
   será menor. Sirve para comparar opciones (descripciones, modelos, margen), no como cifra final.
 - Obres y Sistemes no tienen ninguna muestra: solo se mide que no roben informes a los demás.
 
+## bge-m3 frente a snowflake-arctic-embed2
+
+Mismos datos y mismo script. Los dos son abiertos (MIT / Apache 2.0), van en Ollama, sacan 1024
+dimensiones (no hay que tocar la base) y tardan lo mismo (10 s la demo entera). El margen se ha
+ajustado a cada modelo: con 0,02, snowflake proponía mal el 5,8 % en frío.
+
+| Muestras por departamento | bge-m3 (margen 0,02) | snowflake (margen 0,04) |
+|---|---|---|
+| 0 | 82,7 % · 17,3 % revísala · 0 % mal | 86,5 % · 13,5 % revísala · 0 % mal |
+| 1 | **94,0 %** · 5,3 % · 0,6 % mal | 86,6 % · 11,6 % · 1,8 % mal |
+| 3 | **97,4 %** · 2,2 % · 0,5 % mal | 93,9 % · 5,2 % · 0,9 % mal |
+| 5 | **98,7 %** · 1,1 % · 0,2 % mal | 96,0 % · 3,1 % · 1,0 % mal |
+
+Snowflake acierta algo más con solo las descripciones, pero en cuanto hay confirmaciones (que es lo
+normal desde la primera semana) bge-m3 acierta más y se equivoca menos. **Se mantiene bge-m3.**
+
 ## Pendiente
 
 - **Andrés:** ¿el informe de inversiones lo recibe Econòmic u Obres? En los datos de prueba va a
