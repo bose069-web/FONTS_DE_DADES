@@ -10,7 +10,7 @@ cd "$(dirname "$0")/backend"
 URL_ADMIN="${URL_ADMIN:-postgresql://postgres:postgres@localhost:5432/postgres}"
 [ -f .env ] || { cp .env.dev .env; echo "· He creat backend/.env a partir de .env.dev"; }
 
-python3 -c "import fastapi, uvicorn, psycopg" 2>/dev/null || {
+python3 -c "import fastapi, uvicorn, psycopg, fdd_datos" 2>/dev/null || {
   echo "Falten les dependències del backend. Instal·la-les (millor en un entorn virtual):"
   echo "  cd backend && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt"
   exit 1; }

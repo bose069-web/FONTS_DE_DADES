@@ -1,80 +1,46 @@
-# Font de Dades · Servicio de departamento propuesto (vectorización)
+# Font de Dades · Departamento propuesto (vectorización)
 
-27/11/2026 · Boubacar Seck (Backend)
+30/11/2026 · Boubacar Seck (Backend) · sustituye a la versión del 27/11
 
-Mi parte del reparto de la vectorización que propuso Izan el 27/11: **el servicio que propone el departamento** de cada archivo antes de enviarlo. Sale del modelo **E-R v1.1** (fig. 10: `fragmento`, `departamento_perfil`, `propuesta_destino`) y de lo que ya enseña la maqueta v1.0 de Richard (tarjeta «Per enviar» en Enviaments).
+El backend ya no tiene un servicio propio: usa el paquete **`fdd_datos` de Izan** (`etl/`).
+Izan explica el paquete en `docs/integracion-backend.md`; aquí va lo que hace el backend.
 
-Las rutas están en `openapi.yaml` v0.2.1 y el código en `app/vectorizacion.py`, etiqueta **Departament suggerit**.
+## Reparto
 
-## 1. Quién hace qué
-
-| Parte | Quién | Qué entrega |
+| Parte | Quién | Dónde |
 |---|---|---|
-| Trocear y vectorizar cada exportación | Izan (ETL) | Filas en `fragmento` |
-| pgvector, tablas e índice | Héctor (BD) | Migración v1.1 |
-| Modelo de embeddings y medir aciertos | Dani y Marco | Modelo elegido + % de acierto |
-| **Proponer el departamento, confirmar, cambiar, deshacer y aprender** | **Bouba (backend)** | **Este servicio** |
-| Sugerencia con Confirma / Canvia | Richard (front) | Hecho en la maqueta v1.0 (`sugDept()`) |
+| Trocear el archivo, embeddings (Ollama, bge-m3), perfiles, proponer, decidir | Izan | `etl/src/fdd_datos/vector.py`, `extraer.py` |
+| Tablas `fragmento`, `departamento_perfil`, `propuesta_destino` y regla «decidida no se reabre» | Izan (tablas) · Héctor (esquema `cat`, RLS) | migración `…v11_vectorizacion_pendiente_hector.sql` |
+| Cuándo se llama, quién decide, «Desfés», regla del envío, rutas de la API | Bouba | `backend/app/vectorizacion.py` |
+| Confirma / Canvia / Desfés en Enviaments | Richard | `frontend/api.js` |
+| Modelo y % de acierto | Dani y Marco | `fdd-datos` → `evaluar` |
 
-## 2. Cómo propone
+## Flujo
 
-1. **Vector del archivo:** media de los `embedding` de sus fragmentos, normalizada (norma 1). Si algún fragmento es de tipo título o resumen, cuenta el doble (**suposición**: depende de los `tipo_fragmento` que defina Izan).
-2. **Comparar:** similitud del coseno contra el `embedding` de cada fila de `departamento_perfil`. Con pgvector:
+1. **Exportar (F8):** la API guarda el archivo y la exportación. Después, en otra transacción, llama a
+   `extraer` + embeddings + `proponer`. Si falla, la exportación se queda y el archivo no tiene propuesta.
+2. **Pedir la propuesta:** si todavía no hay, se intenta en el momento. Sin IA o sin texto → `SIN_VECTORIZAR`
+   y la redactora elige a mano.
+3. **Propuesta:** el departamento más parecido, si saca al segundo un margen ≥ `MARGEN_MINIMO` (0,02).
+   Si no, queda en blanco («revísala») y la API da las 3 opciones más parecidas.
+4. **Decidir (solo la redactora del lote, si no se ha enviado):** `decidir` de Izan → `confirmado` o `corregido`.
+   El archivo queda clasificado y se recalculan los perfiles (descripción + documentos decididos).
+5. **Desfés:** se borra la decisión (para que no entrene el perfil) y se vuelve a proponer.
+6. **Enviar:** cada archivo tiene que tener el departamento decidido (`DEPARTAMENTO_SIN_DECIDIR`).
+   Un archivo que no es exportación (sincronizado de la carpeta) cuenta como decidido si está clasificado.
 
-   ```sql
-   select departamento_id, 1 - (embedding <=> :vector_archivo) as similitud
-   from departamento_perfil
-   where modelo_embedding = :modelo
-   order by embedding <=> :vector_archivo
-   limit 2;
-   ```
+## Configuración
 
-3. **Puntuación:** `similitud × 100`, redondeada a un decimal. Es el «% de coincidencia» que enseña la maqueta.
-4. **Guardar:** una fila en `propuesta_destino` con el primero (`departamento_propuesto_id`, `puntuacion`, `estado = pendiente`). La segunda opción no se guarda: se recalcula al pedirla, porque los perfiles cambian.
-5. **Umbral:** si la puntuación es menor que 75, la respuesta lleva `confianza_baja = true` y la segunda opción, y la interfaz lo pone en amarillo. El 75 va en configuración y se ajusta con las medidas de Dani y Marco.
-
-Las cifras las calcula el código: la IA solo da los vectores (regla 2).
-
-## 3. Cuándo se calcula
-
-- Cuando un archivo de un lote pasa a **aprobado**. Es el momento en que entra en «Per enviar».
-- Si al pedirla todavía no existe, se calcula en el momento (`GET /archivos/{id}/departamento-propuesto`).
-- Si el archivo no tiene fragmentos, responde `409 SIN_VECTORIZAR`. La interfaz puede ofrecer «Canvia» igualmente, para que el envío no se quede bloqueado.
-
-## 4. Confirmar, cambiar y deshacer
-
-| Acción | Quién | Resultado |
+| Variable | Valor | Para qué |
 |---|---|---|
-| Confirma | Redactora del lote | `estado = confirmado`, `departamento_final_id = propuesto` |
-| Canvia | Redactora del lote | `estado = cambiado`, `departamento_final_id = el elegido` |
-| Desfés | Redactora del lote, si el archivo no se ha enviado | `estado = pendiente`, `departamento_final_id = null` |
+| `EMBEDDINGS` | `ollama` · `hashing` · vacío | Ollama en producción; `hashing` (de Izan, sin modelo) en demo y tests; vacío = sin IA |
+| `OLLAMA_URL` | `http://localhost:11434` | Donde está Ollama |
+| `MODELO_EMBEDDING` | `bge-m3` | 1024 dimensiones, como `vector(1024)` |
+| `MARGEN_MINIMO` | `0.02` | Por debajo, «revísala» |
 
-Los demás ven la sugerencia sin botones (`puede_decidir = false`), como en la maqueta.
+## Pendiente
 
-**Regla nueva para el envío:** no se puede enviar un archivo sin departamento decidido. `POST /envios` responde `422 DEPARTAMENTO_SIN_DECIDIR`. Es lo que ya hace la maqueta v1.0.
-
-## 5. Cómo aprende
-
-Cada confirmación o cambio mejora el perfil del departamento final:
-
-- **Al decidir, deshacer o cambiar de modelo:** el perfil del departamento se recalcula entero como la media de los vectores de todos sus archivos decididos (`n_muestras` = cuántos). Es simple y no acumula errores.
-- **Arranque en frío:** Izan carga las exportaciones históricas como propuestas ya `confirmado`; así entran en el perfil igual que las nuevas.
-
-## 6. Cosas que hay que cerrar
-
-1. **Dimensión del vector:** el E-R v1.1 pone `vector(1024)`. `bge-m3` y `multilingual-e5-large` dan 1024, pero `nomic-embed-text` da **768**. Si Dani y Marco eligen nomic, Héctor tiene que cambiar la columna.
-2. **Valores de `estado_propuesta`:** el E-R no los dice. Propongo `pendiente`, `confirmado` y `cambiado`, que coinciden con «suggerit» y «canviat» de la maqueta.
-3. **Un perfil por modelo:** si se cambia de modelo, los perfiles viejos no sirven. Propongo filtrar siempre por `modelo_embedding` y reprocesar con `POST /vectorizacion/reprocesar` (admin).
-4. **Dónde corre:** las llamadas a Ollama (`/api/embed`) y el cálculo van en el backend, no en el navegador. IA en local (regla 6).
-5. **Auditoría:** cada confirmación, cambio o deshacer va a `auditoria` (`accion = departamento_confirmado | departamento_cambiado | departamento_deshecho`).
-
-## 7. Pruebas mínimas
-
-1. Archivo aprobado con fragmentos → hay propuesta con puntuación entre 0 y 100.
-2. Puntuación < 75 → `confianza_baja = true` y viene `alternativa`.
-3. Confirmar sin `departamento_id` → `confirmado`; con otro → `cambiado`.
-4. Una persona que no es la redactora del lote intenta confirmar → `403`.
-5. Enviar con un archivo `pendiente` → `422 DEPARTAMENTO_SIN_DECIDIR`.
-6. Deshacer un archivo ya enviado → `409`.
-7. Tras confirmar, `n_muestras` del departamento sube en 1.
-8. Archivo sin fragmentos → `409 SIN_VECTORIZAR`.
+1. **Un solo esquema:** la app usa el de Héctor (`cat`, RLS); Izan tiene otro completo en `db/`. Hay que quedarse con uno.
+2. **Códigos de departamento:** Izan usa `EXP`, `QUA`…; Héctor `explotacio`, `qualitat`… El backend traduce las
+   descripciones de Izan; Héctor tiene además `obres`, que Izan no tiene (le he puesto una descripción provisional).
+3. **Dimensión:** si se elige un modelo que no da 1024 (nomic-embed-text da 768), hay que cambiar la columna.
