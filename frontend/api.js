@@ -159,7 +159,7 @@
   function proposta(p) {
     API.props[p.archivo_id] = p;
     S.rutas ||= {};
-    if (p.estado !== "pendiente" && p.departamento_final) {
+    if (p.estado !== "propuesto" && p.departamento_final) {
       S.rutas[p.archivo_id] = { d: p.departamento_final.nombre, s: p.propuesta ? p.propuesta.departamento.nombre : p.departamento_final.nombre,
         p: p.propuesta ? p.propuesta.puntuacion : 0, by: n(p.confirmado_por && p.confirmado_por.id), ts: p.confirmado_en };
     } else delete S.rutas[p.archivo_id];
@@ -336,7 +336,7 @@
     const decideix = (id, dep) => run(async () => {
       const r = await call("POST", `/archivos/${id}/departamento-propuesto/confirmar`, dep ? { departamento_id: dep } : {});
       proposta(r); RS_EDIT = null; save(); redraw();
-      toast(r.estado === "cambiado" ? t("t_rchg", r.departamento_final.nombre) : t("t_rok", r.departamento_final.nombre));
+      toast(r.estado === "corregido" ? t("t_rchg", r.departamento_final.nombre) : t("t_rok", r.departamento_final.nombre));
     });
     root.querySelectorAll("[data-rok]").forEach(b => b.onclick = () => decideix(+b.dataset.rok));
     root.querySelectorAll("[data-rchg]").forEach(b => b.onclick = () => { RS_EDIT = +b.dataset.rchg; redraw(); const s = document.getElementById("rsel" + RS_EDIT); s && s.focus(); });

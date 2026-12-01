@@ -4,10 +4,10 @@ import hashlib
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Response
 from pydantic import BaseModel, Field
 
-from .. import calculo
+from .. import calculo, vectorizacion
 from ..auth import ctx, requiere
 from ..comun import j, usuario_breve
 from ..config import config
@@ -170,14 +170,14 @@ def _solo_autor(c: Ctx, i: dict):
 # ---- Informes ---------------------------------------------------------------
 
 @r.get("/informes")
-def listar_informes(estado: str | None = None, c: Ctx = Depends(ctx)):
+def listar_informes(estado: str | None = None, c: Ctx = Depends(ctx, scope="function")):
     filas = c.todos("select * from informe where (%s::text is null or estado::text = %s) order by actualizado_en desc",
                     (estado, estado))
     return [_resumen_informe(c, i) for i in filas]
 
 
 @r.post("/informes", status_code=201)
-def crear_informe(body: InformeNuevo, c: Ctx = Depends(ctx)):
+def crear_informe(body: InformeNuevo, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "redactor")
     pl = _plantilla(c, body.plantilla_id)
     if pl["codigo"] != "subministrament":
@@ -193,12 +193,12 @@ def crear_informe(body: InformeNuevo, c: Ctx = Depends(ctx)):
 
 
 @r.get("/informes/{informe_id}")
-def obtener_informe(informe_id: int, c: Ctx = Depends(ctx)):
+def obtener_informe(informe_id: int, c: Ctx = Depends(ctx, scope="function")):
     return _informe_json(c, _informe_row(c, informe_id))
 
 
 @r.get("/informes/{informe_id}/versiones")
-def listar_versiones(informe_id: int, c: Ctx = Depends(ctx)):
+def listar_versiones(informe_id: int, c: Ctx = Depends(ctx, scope="function")):
     _informe_row(c, informe_id)
     filas = c.todos("select * from version_informe where informe_id = %s order by numero desc", (informe_id,))
     actual = filas[0]["numero"] if filas else None
@@ -208,13 +208,13 @@ def listar_versiones(informe_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.get("/informes/{informe_id}/versiones/{numero}")
-def obtener_version(informe_id: int, numero: int, c: Ctx = Depends(ctx)):
+def obtener_version(informe_id: int, numero: int, c: Ctx = Depends(ctx, scope="function")):
     _informe_row(c, informe_id)
     return _version_json(c, _version_row(c, informe_id, numero))
 
 
 @r.post("/informes/{informe_id}/versiones/{numero}/recuperar", status_code=201)
-def recuperar_version(informe_id: int, numero: int, c: Ctx = Depends(ctx)):
+def recuperar_version(informe_id: int, numero: int, c: Ctx = Depends(ctx, scope="function")):
     """F7 · Recuperar (y deshacer = recuperar la anterior) crea una versión NUEVA; no borra nada."""
     i = _informe_row(c, informe_id)
     _solo_autor(c, i)
@@ -255,13 +255,13 @@ def _ultimo_mes_con_datos(c: Ctx) -> date:
 
 
 @r.get("/informes/{informe_id}/cambios")
-def listar_cambios(informe_id: int, c: Ctx = Depends(ctx)):
+def listar_cambios(informe_id: int, c: Ctx = Depends(ctx, scope="function")):
     _informe_row(c, informe_id)
     return [_cambio_json(c, cb) for cb in c.todos("select * from cambio where informe_id = %s order by id desc", (informe_id,))]
 
 
 @r.post("/informes/{informe_id}/cambios", status_code=201)
-def proponer_cambio(informe_id: int, body: CambioNuevo, c: Ctx = Depends(ctx)):
+def proponer_cambio(informe_id: int, body: CambioNuevo, c: Ctx = Depends(ctx, scope="function")):
     i = _informe_row(c, informe_id)
     _solo_autor(c, i)
     if not body.peticion and not body.parametros:
@@ -301,7 +301,7 @@ def _cambio_propuesto(c: Ctx, informe_id: int, cambio_id: int) -> dict:
 
 
 @r.post("/informes/{informe_id}/cambios/{cambio_id}/confirmar")
-def confirmar_cambio(informe_id: int, cambio_id: int, c: Ctx = Depends(ctx)):
+def confirmar_cambio(informe_id: int, cambio_id: int, c: Ctx = Depends(ctx, scope="function")):
     cb = _cambio_propuesto(c, informe_id, cambio_id)
     p, _, tabla, res = _calcular(c, cb["parametros_propuestos"])
     v = _nueva_version(c, informe_id, p, tabla, res)
@@ -312,7 +312,7 @@ def confirmar_cambio(informe_id: int, cambio_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.post("/informes/{informe_id}/cambios/{cambio_id}/descartar")
-def descartar_cambio(informe_id: int, cambio_id: int, c: Ctx = Depends(ctx)):
+def descartar_cambio(informe_id: int, cambio_id: int, c: Ctx = Depends(ctx, scope="function")):
     _cambio_propuesto(c, informe_id, cambio_id)
     c.ejecutar("update cambio set estado = 'descartado', resuelto_en = now() where id = %s", (cambio_id,))
     return _cambio_json(c, c.uno("select * from cambio where id = %s", (cambio_id,)))
@@ -342,13 +342,13 @@ _EXP_SQL = """select e.*, v.numero, a.nombre_archivo, a.ruta from exportacion e
 
 
 @r.get("/informes/{informe_id}/exportaciones")
-def listar_exportaciones(informe_id: int, c: Ctx = Depends(ctx)):
+def listar_exportaciones(informe_id: int, c: Ctx = Depends(ctx, scope="function")):
     _informe_row(c, informe_id)
     return [_exportacion_json(c, e) for e in c.todos(_EXP_SQL + " where v.informe_id = %s order by e.creado_en desc", (informe_id,))]
 
 
 @r.post("/informes/{informe_id}/exportaciones", status_code=201)
-def exportar_informe(informe_id: int, body: ExportacionNueva, c: Ctx = Depends(ctx)):
+def exportar_informe(informe_id: int, body: ExportacionNueva, tareas: BackgroundTasks, c: Ctx = Depends(ctx, scope="function")):
     i = _informe_row(c, informe_id)
     _solo_autor(c, i)
     v = _version_row(c, informe_id, body.version_numero)
@@ -379,11 +379,13 @@ def exportar_informe(informe_id: int, body: ExportacionNueva, c: Ctx = Depends(c
     if i["estado"] in ("borrador", "retornado"):
         c.ejecutar("update informe set estado = 'generado' where id = %s", (informe_id,))
     c.auditar("informe", informe_id, "exportado", {"archivo": a["id"], "formato": body.formato, "version": v["numero"]})
+    # Departamento propuesto (Izan): después de guardar, en otra transacción, para no deshacer la exportación si falla.
+    tareas.add_task(vectorizacion.vectorizar_en_segundo_plano, a["id"])
     return _exportacion_json(c, c.uno(_EXP_SQL + " where e.archivo_id = %s", (a["id"],)))
 
 
 @r.get("/archivos/{archivo_id}/contenido")
-def descargar(archivo_id: int, c: Ctx = Depends(ctx)):
+def descargar(archivo_id: int, c: Ctx = Depends(ctx, scope="function")):
     a = c.uno("select nombre_archivo, ruta, mime from archivo where id = %s", (archivo_id,))
     if not a:
         raise ErrorApi("NO_ENCONTRADO")

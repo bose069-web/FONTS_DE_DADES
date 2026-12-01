@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Font de Dades · API del CAT
-  version: 0.2.1-esborrany
+  version: 0.3.0-esborrany
   summary: Contrato Frontend ↔ Backend (tarea B2, fase 1)
   description: |
     Borrador del contrato de la API para la herramienta de informes del Consorci d'Aigües de Tarragona.
@@ -831,7 +831,7 @@ paths:
       description: |
         **Reglas:** al menos un archivo y un destinatario (`ENVIO_VACIO`); solo archivos aprobados del lote
         (`ARCHIVO_NO_APROBADO`); un archivo no se envía dos veces al mismo destinatario; cada archivo tiene
-        que tener el departamento confirmado o cambiado (`DEPARTAMENTO_SIN_DECIDIR`).
+        que tener el departamento confirmado o corregido (`DEPARTAMENTO_SIN_DECIDIR`).
         Tras enviar, la decisión de esos archivos queda bloqueada.
       operationId: crearEnvio
       x-roles: [redactor]
@@ -895,8 +895,9 @@ paths:
       tags: [Departament suggerit]
       summary: Confirmar la propuesta o cambiarla por otro departamento (solo la redactora del lote)
       description: |
-        Sin `departamento_id`, o con el mismo que el propuesto → `confirmado`. Con otro → `cambiado`.
-        La decisión alimenta el perfil del departamento final (aprende de las confirmaciones).
+        Sin `departamento_id`, o con el mismo que el propuesto → `confirmado`. Con otro → `corregido`.
+        Si la propuesta está en blanco («revísala») hay que mandar `departamento_id`.
+        Al decidir, el archivo queda clasificado y se recalculan los perfiles (aprende de cada decisión).
       operationId: confirmarDepartamento
       x-roles: [redactor]
       requestBody:
@@ -920,7 +921,7 @@ paths:
       - $ref: "#/components/parameters/ArchivoId"
     post:
       tags: [Departament suggerit]
-      summary: Volver a dejar la propuesta pendiente (solo si el archivo no se ha enviado)
+      summary: Desfer la decisión y volver a proponer (solo si el archivo no se ha enviado)
       operationId: deshacerDepartamento
       x-roles: [redactor]
       responses:
@@ -1919,33 +1920,38 @@ components:
     # ---------- departamento propuesto (vectorización, ER v1.1)
     EstadoPropuesta:
       type: string
-      description: "pendiente → «suggerit» sin decidir; confirmado → «suggerit»; cambiado → «canviat»"
-      enum: [pendiente, confirmado, cambiado]
+      description: "Igual que el ETL de Izan. propuesto → «suggerit» sin decidir; confirmado → se acepta lo propuesto; corregido → «canviat»"
+      enum: [propuesto, confirmado, corregido]
     OpcionDepartamento:
       type: object
       required: [departamento, puntuacion]
       properties:
         departamento: { $ref: "#/components/schemas/Departamento" }
-        puntuacion: { type: number, minimum: 0, maximum: 100, description: "% de coincidencia (similitud del coseno × 100)" }
+        puntuacion: { type: number, minimum: 0, maximum: 100, description: "% de parecido (similitud del coseno × 100)" }
     PropuestaDestino:
       type: object
-      required: [archivo_id, estado, propuesta, umbral, confianza_baja]
+      required: [archivo_id, estado, propuesta, opciones, confianza_baja]
       properties:
-        id: { type: integer }
+        id: { type: [integer, "null"] }
         archivo_id: { type: integer }
         estado: { $ref: "#/components/schemas/EstadoPropuesta" }
         propuesta:
           oneOf: [{ $ref: "#/components/schemas/OpcionDepartamento" }, { type: "null" }]
-          description: null si el archivo no está vectorizado y el departamento se eligió a mano
+          description: "null = «revísala» (el 1.º no saca al 2.º el margen mínimo) o elección a mano"
         alternativa:
           oneOf: [{ $ref: "#/components/schemas/OpcionDepartamento" }, { type: "null" }]
-          description: Segunda opción; la interfaz la enseña cuando `confianza_baja` es true
-        umbral: { type: number, default: 75, description: Por debajo, la propuesta sale en amarillo }
-        confianza_baja: { type: boolean }
+          description: Sugerencia cuando `confianza_baja` es true
+        opciones:
+          type: array
+          description: Los 3 departamentos más parecidos, de más a menos
+          items: { $ref: "#/components/schemas/OpcionDepartamento" }
+        margen: { type: [number, "null"], description: "Ventaja del 1.º sobre el 2.º (de 0 a 2)" }
+        margen_minimo: { type: number, default: 0.02 }
+        confianza_baja: { type: boolean, description: "true si no hay propuesta («revísala»): la redactora tiene que elegir" }
         departamento_final: { oneOf: [{ $ref: "#/components/schemas/Departamento" }, { type: "null" }] }
         confirmado_por: { oneOf: [{ $ref: "#/components/schemas/UsuarioBreve" }, { type: "null" }] }
         confirmado_en: { type: [string, "null"], format: date-time }
-        modelo_embedding: { type: string, examples: ["bge-m3"] }
+        modelo_embedding: { type: [string, "null"], examples: ["bge-m3"] }
         puede_decidir: { type: boolean, description: "true si el usuario es la redactora del lote y el archivo no se ha enviado" }
 
     # ---------- tauler

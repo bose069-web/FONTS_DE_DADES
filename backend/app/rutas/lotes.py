@@ -113,14 +113,14 @@ def _codigo(c: Ctx, tabla: str, letra: str) -> str:
 
 
 @r.get("/lotes", tags=["Lots"])
-def listar_lotes(estado: str | None = None, c: Ctx = Depends(ctx)):
+def listar_lotes(estado: str | None = None, c: Ctx = Depends(ctx, scope="function")):
     filas = c.todos("select * from lote_revision where (%s::text is null or estado::text = %s) order by creado_en desc",
                     (estado, estado))
     return [_resumen_lote(c, l) for l in filas]
 
 
 @r.post("/lotes", status_code=201, tags=["Lots"])
-def crear_lote(body: LoteNuevo, c: Ctx = Depends(ctx)):
+def crear_lote(body: LoteNuevo, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "redactor")
     if body.revisor_id == c.usuario_id:
         raise ErrorApi("REVISOR_ES_REDACTOR")
@@ -137,7 +137,8 @@ def crear_lote(body: LoteNuevo, c: Ctx = Depends(ctx)):
         raise ErrorApi("NO_ENCONTRADO", detalle=f"Arxius: {sorted(set(ids) - propios)}")
     with c.sistema():
         ocupados = c.todos("""select i.archivo_id from incluye i join lote_revision l on l.id = i.lote_id
-                              where i.archivo_id = any(%s) and l.estado <> 'anulado'""", (ids,))
+                              where i.archivo_id = any(%s) and l.estado <> 'anulado'
+                                and i.decision <> 'retornado'""", (ids,))
     if ocupados:
         raise ErrorApi("ARCHIVO_EN_OTRO_LOTE", detalle=f"Arxius: {[o['archivo_id'] for o in ocupados]}")
 
@@ -154,12 +155,12 @@ def crear_lote(body: LoteNuevo, c: Ctx = Depends(ctx)):
 
 
 @r.get("/lotes/{lote_id}", tags=["Lots"])
-def obtener_lote(lote_id: int, c: Ctx = Depends(ctx)):
+def obtener_lote(lote_id: int, c: Ctx = Depends(ctx, scope="function")):
     return _lote_json(c, _lote_row(c, lote_id))
 
 
 @r.post("/lotes/{lote_id}/anular", tags=["Lots"])
-def anular_lote(lote_id: int, c: Ctx = Depends(ctx)):
+def anular_lote(lote_id: int, c: Ctx = Depends(ctx, scope="function")):
     l = _lote_row(c, lote_id)
     if str(l["redactor_id"]) != c.usuario_id and "admin" not in c.roles:
         raise ErrorApi("SIN_PERMISO")
@@ -173,7 +174,7 @@ def anular_lote(lote_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.put("/lotes/{lote_id}/archivos/{archivo_id}/decision", tags=["Lots"])
-def decidir_archivo(lote_id: int, archivo_id: int, body: DecisionNueva, c: Ctx = Depends(ctx)):
+def decidir_archivo(lote_id: int, archivo_id: int, body: DecisionNueva, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "revisor")
     l = _lote_row(c, lote_id)
     if str(l["revisor_id"]) != c.usuario_id:
@@ -200,7 +201,7 @@ def decidir_archivo(lote_id: int, archivo_id: int, body: DecisionNueva, c: Ctx =
 
 
 @r.get("/lotes/{lote_id}/envio-preparado", tags=["Enviaments"])
-def preparar_envio(lote_id: int, c: Ctx = Depends(ctx)):
+def preparar_envio(lote_id: int, c: Ctx = Depends(ctx, scope="function")):
     _lote_row(c, lote_id)
     ids = [i["archivo_id"] for i in _items(c, lote_id) if i["decision"] == "aprobado" and not i["enviado"]]
     deps = []
@@ -210,8 +211,9 @@ def preparar_envio(lote_id: int, c: Ctx = Depends(ctx)):
         except ErrorApi as e:
             if e.codigo != "SIN_VECTORIZAR":
                 raise
-            deps.append({"archivo_id": a, "estado": "pendiente", "propuesta": None, "alternativa": None,
-                         "umbral": config().umbral_departamento, "confianza_baja": True, "departamento_final": None,
+            deps.append({"archivo_id": a, "estado": "propuesto", "propuesta": None, "alternativa": None,
+                         "opciones": [], "margen": None, "margen_minimo": config().margen_minimo,
+                         "confianza_baja": True, "departamento_final": None,
                          "puede_decidir": vectorizacion.puede_decidir(c, a)})
     sugeridos = c.todos(
         """select distinct d.* from exportacion e join version_informe v on v.id = e.version_id
@@ -242,14 +244,14 @@ def _envio_json(c: Ctx, codigo: str) -> dict:
 
 
 @r.get("/envios", tags=["Enviaments"])
-def listar_envios(lote_id: int | None = None, c: Ctx = Depends(ctx)):
+def listar_envios(lote_id: int | None = None, c: Ctx = Depends(ctx, scope="function")):
     codigos = c.todos("""select codigo, min(fecha) as f from envio where codigo is not null
                          and (%s::bigint is null or lote_id = %s) group by codigo order by f desc""", (lote_id, lote_id))
     return [_envio_json(c, x["codigo"]) for x in codigos]
 
 
 @r.get("/envios/{envio_id}", tags=["Enviaments"])
-def obtener_envio(envio_id: int, c: Ctx = Depends(ctx)):
+def obtener_envio(envio_id: int, c: Ctx = Depends(ctx, scope="function")):
     e = c.uno("select codigo from envio where id = %s", (envio_id,))
     if not e:
         raise ErrorApi("NO_ENCONTRADO")
@@ -257,7 +259,7 @@ def obtener_envio(envio_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.post("/envios", status_code=201, tags=["Enviaments"])
-def crear_envio(body: EnvioNuevo, c: Ctx = Depends(ctx)):
+def crear_envio(body: EnvioNuevo, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "redactor", "admin")
     l = _lote_row(c, body.lote_id)
     if str(l["redactor_id"]) != c.usuario_id and "admin" not in c.roles:
@@ -313,7 +315,7 @@ def _num_envios(c: Ctx, dest_id: int) -> int:
 
 
 @r.get("/destinatarios", tags=["Destinataris"])
-def listar_destinatarios(c: Ctx = Depends(ctx)):
+def listar_destinatarios(c: Ctx = Depends(ctx, scope="function")):
     return [_dest_json(d, _num_envios(c, d["id"])) for d in c.todos("select * from destinatario order by nombre")]
 
 
@@ -323,7 +325,7 @@ def _email_libre(c: Ctx, email: str, excepto: int | None = None):
 
 
 @r.post("/destinatarios", status_code=201, tags=["Destinataris"])
-def crear_destinatario(body: DestinatarioNuevo, c: Ctx = Depends(ctx)):
+def crear_destinatario(body: DestinatarioNuevo, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "admin")
     _email_libre(c, body.email)
     d = c.uno("insert into destinatario (nombre, tipo, email) values (%s, %s, %s) returning *", (body.nombre.strip(), body.tipo, body.email))
@@ -332,7 +334,7 @@ def crear_destinatario(body: DestinatarioNuevo, c: Ctx = Depends(ctx)):
 
 
 @r.patch("/destinatarios/{dest_id}", tags=["Destinataris"])
-def actualizar_destinatario(dest_id: int, body: DestinatarioCambios, c: Ctx = Depends(ctx)):
+def actualizar_destinatario(dest_id: int, body: DestinatarioCambios, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "admin")
     if not c.uno("select 1 from destinatario where id = %s", (dest_id,)):
         raise ErrorApi("NO_ENCONTRADO")
@@ -347,7 +349,7 @@ def actualizar_destinatario(dest_id: int, body: DestinatarioCambios, c: Ctx = De
 
 
 @r.delete("/destinatarios/{dest_id}", status_code=204, tags=["Destinataris"])
-def borrar_destinatario(dest_id: int, c: Ctx = Depends(ctx)):
+def borrar_destinatario(dest_id: int, c: Ctx = Depends(ctx, scope="function")):
     requiere(c, "admin")
     if not c.uno("select 1 from destinatario where id = %s", (dest_id,)):
         raise ErrorApi("NO_ENCONTRADO")
