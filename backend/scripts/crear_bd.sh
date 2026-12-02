@@ -17,7 +17,7 @@ export PGOPTIONS="--client-min-messages=warning"
 echo "· Base de dades $BD"
 psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -q -c "drop database if exists $BD with (force)" -c "create database $BD"
 
-for f in tests/sql/00_stub_supabase.sql tests/sql/10_esquema_v1_hector.sql supabase/migrations/*.sql supabase/seed.sql; do
+for f in tests/sql/00_stub_supabase.sql supabase/migrations/*.sql supabase/seed.sql; do
   echo "  - $f"
   psql "$URL" -v ON_ERROR_STOP=1 -q -f "$f" > /dev/null
 done

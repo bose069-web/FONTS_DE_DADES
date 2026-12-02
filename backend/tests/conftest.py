@@ -33,7 +33,6 @@ USUARIOS = {
 
 ARCHIVOS_SQL = [
     RAIZ / "tests/sql/00_stub_supabase.sql",
-    RAIZ / "tests/sql/10_esquema_v1_hector.sql",
     *sorted((RAIZ / "supabase/migrations").glob("*.sql")),
     RAIZ / "supabase/seed.sql",
 ]

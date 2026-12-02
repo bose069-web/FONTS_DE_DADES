@@ -43,7 +43,6 @@ def prepara_pgcrypto():
 def fitxers_sql():
     return [
         BACKEND / "tests" / "sql" / "00_stub_supabase.sql",
-        BACKEND / "tests" / "sql" / "10_esquema_v1_hector.sql",
         *sorted((BACKEND / "supabase" / "migrations").glob("*.sql")),
         BACKEND / "supabase" / "seed.sql",
     ]
