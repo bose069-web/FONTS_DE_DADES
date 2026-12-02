@@ -145,3 +145,19 @@ def test_regla7_destinatarios(api, lote, sql):
     assert r.status_code == 409 and r.json()["codigo"] == "DESTINATARIO_CON_ENVIOS"
     assert adm.patch(f"/destinatarios/{d}", {"activo": False}).json()["activo"] is False
     assert next(x for x in adm.get("/destinatarios").json() if x["id"] == d)["num_envios"] == 1
+
+
+def test_un_archivo_retornado_se_puede_revisar_en_otro_lote(api, lote):
+    a = lote["archivos"][0]
+    decidir(api, lote["id"], a, "retornado", "Falta la incidència de Reus")
+    r = api.como("nvalls").post("/lotes", {"archivos_ids": [a], "revisor_id": USUARIOS["cmas"], "mensaje": "Nova versió"})
+    assert r.status_code == 201, r.text
+    nuevo = r.json()
+    assert nuevo["items"][0]["archivo"]["estado"] == "en_revision" and nuevo["items"][0]["archivo"]["lote"]["id"] == nuevo["id"]
+    # El lote original lo sigue mostrando como retornado (historial)
+    viejo = api.como("nvalls").get(f"/lotes/{lote['id']}").json()
+    assert next(i for i in viejo["items"] if i["archivo"]["id"] == a)["decision"] == "retornado"
+    # Uno aprobado (no retornado) sigue sin poder ir a otro lote
+    decidir(api, lote["id"], lote["archivos"][1], "aprobado")
+    r = api.como("nvalls").post("/lotes", {"archivos_ids": [lote["archivos"][1]], "revisor_id": USUARIOS["cmas"]})
+    assert r.json()["codigo"] == "ARCHIVO_EN_OTRO_LOTE"

@@ -8,12 +8,15 @@ Tot són dades **sintètiques** i els enviaments estan en mode **simulat**.
 ```
 font-de-dades/
 ├── arrancar.sh            arrenca-ho tot en local
-├── docker-compose.yml     Postgres 16 + pgvector
+├── docker-compose.yml     Postgres 17 + pgvector: `bd` (aplicació, 5432) i `db` (ETL d'Izan, 5433)
 ├── frontend/
 │   ├── index.html         la maqueta v1.0
 │   ├── config.js          on és l'API i com s'inicia la sessió
 │   └── api.js             connexió de la maqueta amb l'API
-└── backend/               el backend de Bouba tal com el va passar (app/, tests/, supabase/, openapi.yaml…)
+├── etl/                   paquet fdd_datos d'Izan: dades, extracció de text i vectorització (el fa servir el backend)
+├── db/                    esquema i catàlegs propis de l'ETL d'Izan (només per a la seva demo i els seus tests)
+├── docs/                  guia d'integració d'Izan
+└── backend/               el backend de Bouba (app/, tests/, supabase/, openapi.yaml…)
     ├── .env.dev           configuració local (sense Supabase)
     └── scripts/
         ├── servidor_dev.py   API + frontend + inici de sessió de desenvolupament   ← nou
@@ -81,10 +84,35 @@ Els errors surten en català o castellà, amb el text que dona el backend.
 
 ## Proves fetes
 
-- Backend: `cd backend && pytest -q` → **50 passed** (necessita el Postgres de dalt).
+- Backend: `cd backend && pytest -q` → **51 passed** (necessita el Postgres de dalt).
 - Navegador, contra l'API local, amb els tres perfils, a 1920 px i en CA i ES, sense errors a la consola:
   Núria confirma, canvia i desfà el departament, envia dos arxius i desa un informe en un lot nou;
   Carles aprova i retorna; Laia dona d'alta i esborra un destinatari; la sessió es manté en recarregar.
+
+## Integració amb l'ETL d'Izan (Bouba · 30/11)
+
+La branca `izan/etl-datos` està fusionada aquí. El backend fa servir el paquet d'Izan (`etl/`, `fdd_datos`)
+per al **departament proposat**; ja no té un servei propi duplicat.
+
+- **Taules:** `fragmento`, `departamento_perfil` i `propuesta_destino` són les d'Izan (`db/schema/030`),
+  posades a l'esquema `cat` d'Héctor amb RLS (`backend/supabase/migrations/…v11_vectorizacion…`). Estats
+  `propuesto` / `confirmado` / `corregido`; sense prou marge entre el 1r i el 2n departament queda en blanc («revísala»).
+- **Quan:** en exportar (F8) el backend guarda l'arxiu i, **en una altra transacció**, el trosseja, en fa els
+  vectors i proposa el departament (`extraer`, `proponer`). Si falla (sense Ollama o sense text), l'exportació es
+  queda feta i la redactora tria el departament a mà.
+- **Qui decideix:** la redactora del lot, mentre l'arxiu no s'hagi enviat. En decidir, l'arxiu queda classificat
+  (regla d'Izan) i es recalculen els perfils (`actualizar_perfiles`). «Desfés» esborra la decisió i torna a proposar.
+- **Model:** `EMBEDDINGS=ollama` (bge-m3, producció) o `EMBEDDINGS=hashing` (sense model, per a la demo i els tests).
+- **Codis de departament:** Izan fa servir `EXP`, `QUA`…; Héctor `explotacio`, `qualitat`… El backend tradueix les
+  descripcions d'Izan als codis d'Héctor. Cal triar-ne uns per a tots (vegeu més avall).
+
+Respostes a les preguntes de `docs/integracion-backend.md`: Python (s'importa el paquet) · en segon pla
+després d'exportar · decideix la redactora del lot · perfils després de cada decisió · sí, disc compartit (`ALMACEN_DIR`).
+
+Proves: `cd backend && pytest -q` → **51 passed** · `cd etl && pytest -m "not ollama"` → **42 passed**.
+
+**Pendent de decidir entre Héctor i Izan:** hi ha dos esquemes de base de dades (el d'Héctor amb RLS, que fa
+servir l'aplicació, i el d'Izan a `db/`). Ara conviuen; caldria quedar-se amb un sol esquema i uns sols codis.
 
 ## Coses que he trobat (per a Bouba i Héctor)
 
@@ -93,10 +121,8 @@ Els errors surten en català o castellà, amb el text que dona el backend.
    - **Frontend (fet):** al lot, la redactora té el botó «Torna-ho a revisar» als arxius retornats. Obre «Crea un lot»
      amb l'arxiu, el mateix revisor i el missatge «Nova versió de … (retornat al lot …)». També es pot fer des
      d'Arxius. El lot original continua mostrant l'arxiu com a «Retornat» (historial).
-   - **Backend (falta):** ara l'API encara respon `ARCHIVO_EN_OTRO_LOTE`; la maqueta ho explica amb un avís clar.
-     L'he provat en local deixant de comptar les files d'`incluye` amb `decision = 'retornado'` a dos llocs:
-     la consulta `ocupados` de `crear_lote` (`app/rutas/lotes.py`) i el trigger `cat.validar_archivo_en_lote()`.
-     Amb això el flux funciona sencer. No he tocat `backend/app/`: ho fan Bouba i Héctor.
+   - **Backend (fet per Bouba, 30/11):** `crear_lote` i el trigger `cat.validar_archivo_en_lote()` ja no compten
+     els arxius retornats (migració `…retornado_sale_del_lote_pendiente_hector.sql`, pendent que Héctor la revisi).
    - **Per decidir:** què passa amb el lot original si es queda sense arxius pendents.
 2. **Departament dels arxius sense vectors.** Si un arxiu no té fragments, la targeta diu «encara no s'ha analitzat»
    i només deixa triar-lo a mà (el backend ho accepta). Amb les dades de demo tots en tenen.

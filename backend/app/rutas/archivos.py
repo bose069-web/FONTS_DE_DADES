@@ -28,13 +28,13 @@ def _carpeta_json(cp: dict, n: int) -> dict:
 
 
 @r.get("/carpetas")
-def listar_carpetas(c: Ctx = Depends(ctx)):
+def listar_carpetas(c: Ctx = Depends(ctx, scope="function")):
     return [_carpeta_json(cp, c.uno("select count(*) as n from archivo where carpeta_id = %s", (cp["id"],))["n"])
             for cp in c.todos("select * from carpeta where usuario_id = %s order by ruta", (c.usuario_id,))]
 
 
 @r.post("/carpetas", status_code=201)
-def crear_carpeta(body: CarpetaNueva, c: Ctx = Depends(ctx)):
+def crear_carpeta(body: CarpetaNueva, c: Ctx = Depends(ctx, scope="function")):
     ruta = "/" + body.ruta.strip().strip("/")
     if ".." in ruta.split("/"):
         raise ErrorApi("VALIDACION", {"ruta": "Ruta no vàlida."})
@@ -44,7 +44,7 @@ def crear_carpeta(body: CarpetaNueva, c: Ctx = Depends(ctx)):
 
 
 @r.post("/carpetas/{carpeta_id}/sincronizar", status_code=202)
-def sincronizar(carpeta_id: int, c: Ctx = Depends(ctx)):
+def sincronizar(carpeta_id: int, c: Ctx = Depends(ctx, scope="function")):
     cp = c.uno("select * from carpeta where id = %s and usuario_id = %s", (carpeta_id, c.usuario_id))
     if not cp:
         raise ErrorApi("NO_ENCONTRADO")
@@ -68,21 +68,21 @@ def sincronizar(carpeta_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.get("/tareas/{tarea_id}")
-def obtener_tarea(tarea_id: str, c: Ctx = Depends(ctx)):
+def obtener_tarea(tarea_id: str, c: Ctx = Depends(ctx, scope="function")):
     if tarea_id not in _TAREAS:
         raise ErrorApi("NO_ENCONTRADO")
     return _TAREAS[tarea_id]
 
 
 @r.get("/archivos")
-def listar_archivos(estado: str | None = None, lote_id: int | None = None, c: Ctx = Depends(ctx)):
+def listar_archivos(estado: str | None = None, lote_id: int | None = None, c: Ctx = Depends(ctx, scope="function")):
     filas = c.todos(ARCHIVO_SQL + " where (%s::bigint is null or l.id = %s) order by a.creado_en desc", (lote_id, lote_id))
     out = [archivo_json(f) for f in filas]
     return [a for a in out if estado is None or a["estado"] == estado]
 
 
 @r.get("/archivos/{archivo_id}")
-def obtener_archivo(archivo_id: int, c: Ctx = Depends(ctx)):
+def obtener_archivo(archivo_id: int, c: Ctx = Depends(ctx, scope="function")):
     a = archivo_o_404(c, archivo_id)
     out = archivo_json(a)
     out["ruta"] = a["ruta"]
@@ -103,24 +103,24 @@ class Reproceso(BaseModel):
 
 
 @r.get("/archivos/{archivo_id}/departamento-propuesto", tags=["Departament suggerit"])
-def obtener_departamento(archivo_id: int, c: Ctx = Depends(ctx)):
+def obtener_departamento(archivo_id: int, c: Ctx = Depends(ctx, scope="function")):
     return vectorizacion.obtener(c, archivo_id)
 
 
 @r.post("/archivos/{archivo_id}/departamento-propuesto/confirmar", tags=["Departament suggerit"])
-def confirmar_departamento(archivo_id: int, body: Decision | None = None, c: Ctx = Depends(ctx)):
+def confirmar_departamento(archivo_id: int, body: Decision | None = None, c: Ctx = Depends(ctx, scope="function")):
     archivo_o_404(c, archivo_id)
     return vectorizacion.decidir(c, archivo_id, body.departamento_id if body else None)
 
 
 @r.post("/archivos/{archivo_id}/departamento-propuesto/deshacer", tags=["Departament suggerit"])
-def deshacer_departamento(archivo_id: int, c: Ctx = Depends(ctx)):
+def deshacer_departamento(archivo_id: int, c: Ctx = Depends(ctx, scope="function")):
     archivo_o_404(c, archivo_id)
     return vectorizacion.deshacer(c, archivo_id)
 
 
 @r.get("/lotes/{lote_id}/departamentos-propuestos", tags=["Departament suggerit"])
-def departamentos_lote(lote_id: int, c: Ctx = Depends(ctx)):
+def departamentos_lote(lote_id: int, c: Ctx = Depends(ctx, scope="function")):
     if not c.uno("select 1 from lote_revision where id = %s", (lote_id,)):
         raise ErrorApi("NO_ENCONTRADO")
     ids = [x["archivo_id"] for x in c.todos(
@@ -138,7 +138,7 @@ def departamentos_lote(lote_id: int, c: Ctx = Depends(ctx)):
 
 
 @r.post("/vectorizacion/reprocesar", status_code=202, tags=["Departament suggerit"])
-def reprocesar(body: Reproceso | None = None, c: Ctx = Depends(ctx)):
+def reprocesar(body: Reproceso | None = None, c: Ctx = Depends(ctx, scope="function")):
     from ..auth import requiere
     requiere(c, "admin")
     body = body or Reproceso()

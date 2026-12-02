@@ -49,10 +49,13 @@ try {
         }
     }
 
-    & $venvPython -c "import fastapi, uvicorn, psycopg, pydantic_settings, jwt"
+    & $venvPython -c "import fastapi, uvicorn, psycopg, pydantic_settings, jwt, fdd_datos"
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "Instalando dependencias del backend..."
-        & $venvPython -m pip install -r (Join-Path $backend "requirements.txt")
+        Write-Host "Instalando dependencias del backend (y el paquete fdd_datos de Izan)..."
+        # Desde backend/: requirements.txt instala ../etl con una ruta relativa
+        Push-Location $backend
+        & $venvPython -m pip install -r "requirements.txt"
+        Pop-Location
         if ($LASTEXITCODE -ne 0) {
             throw "No se pudieron instalar las dependencias del backend."
         }

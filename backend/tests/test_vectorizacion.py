@@ -141,3 +141,15 @@ def test_lista_del_lote(api, lote, vec):
     assert [p["archivo_id"] for p in api.como("nvalls").get(f"/lotes/{lote['id']}/departamentos-propuestos").json()] == [a1]
     prep = api.como("nvalls").get(f"/lotes/{lote['id']}/envio-preparado").json()
     assert [d["archivo_id"] for d in prep["departamentos"]] == [a1, a2] and prep["departamentos"][1]["propuesta"] is None
+
+
+def test_fragmento_de_archivo_subido_sin_exportacion(sql, vec):
+    """Revisión de la v1.1: `fragmento` apunta a `archivo`, así que un archivo subido (OCR) también se vectoriza."""
+    uid = "00000000-0000-4000-8000-000000000001"
+    sql("insert into cat.carpeta (usuario_id, ruta) values (%s, '/externs')", (uid,))
+    cid = sql("select id from cat.carpeta where usuario_id = %s and ruta = '/externs'", (uid,))[0][0]
+    sql("insert into cat.archivo (carpeta_id, nombre_archivo, ruta, origen) values (%s, 'escaneig.pdf', '/externs/escaneig.pdf', 'externo')", (cid,))
+    aid = sql("select id from cat.archivo where carpeta_id = %s", (cid,))[0][0]
+    vec.frag(aid, vec.cerca(1))
+    assert sql("select count(*) from cat.fragmento where archivo_id = %s", (aid,)) == [(1,)]
+    assert sql("select count(*) from cat.exportacion where archivo_id = %s", (aid,)) == [(0,)]

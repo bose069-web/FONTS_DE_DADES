@@ -20,6 +20,8 @@ os.environ["DATABASE_URL"] = ADMIN_URL.rsplit("/", 1)[0] + "/fdd_test"
 os.environ["SUPABASE_JWT_SECRET"] = SECRETO
 os.environ["OLLAMA_URL"] = ""
 os.environ["ENVIO_MODO"] = "simulado"
+os.environ["EMBEDDINGS"] = "hashing"  # embeddings sin modelo (de Izan) para no depender de Ollama
+os.environ["MARGEN_MINIMO"] = "0.02"
 
 USUARIOS = {
     "nvalls": "00000000-0000-4000-8000-000000000001",
@@ -31,7 +33,6 @@ USUARIOS = {
 
 ARCHIVOS_SQL = [
     RAIZ / "tests/sql/00_stub_supabase.sql",
-    RAIZ / "tests/sql/10_esquema_v1_hector.sql",
     *sorted((RAIZ / "supabase/migrations").glob("*.sql")),
     RAIZ / "supabase/seed.sql",
 ]

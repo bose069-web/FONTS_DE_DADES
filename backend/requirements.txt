@@ -1,4 +1,4 @@
-fastapi>=0.115
+fastapi>=0.121  # Depends(scope="function"): se guarda antes de responder y de las tareas en segundo plano
 uvicorn[standard]>=0.30
 pydantic>=2.7
 pydantic-settings>=2.3
@@ -13,3 +13,5 @@ reportlab>=4.0
 # tests
 pytest>=8
 PyYAML>=6
+# ETL de Izan (vectorización y departamento propuesto)
+-e ../etl

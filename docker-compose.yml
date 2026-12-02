@@ -1,13 +1,39 @@
-# Postgres 16 amb pgvector per al desenvolupament local (usuari i contrasenya: postgres).
-# docker compose up -d   ·   docker compose down
+# Font de Dades · serveis locals de desenvolupament (docker compose up -d · docker compose down)
+#
+#   bd  → base de l'aplicació (backend + maqueta): esquema d'Héctor + migracions de backend/supabase.
+#         Postgres 17 + pgvector, usuari/contrasenya postgres, port 5432. La crea backend/scripts/crear_bd.sh.
+#   db  → base pròpia de l'ETL d'Izan (esquema db/schema, per a `uv run fdd-datos demo` i els seus tests).
+#         Postgres 17 + pgvector, usuari/contrasenya fdd, port 5433.
+#
+# Ollama corre fora de Docker: `ollama pull bge-m3`.
 services:
   bd:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
       - bd:/var/lib/postgresql/data
+
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${FDD_DB_NAME:-fdd}
+      POSTGRES_USER: ${FDD_DB_USER:-fdd}
+      POSTGRES_PASSWORD: ${FDD_DB_PASSWORD:-fdd}
+    ports:
+      - "${FDD_DB_PORT:-5433}:5432"
+    volumes:
+      - fdd-db:/var/lib/postgresql/data
+      - ./db/schema:/docker-entrypoint-initdb.d/1-schema:ro
+      - ./db/seed:/docker-entrypoint-initdb.d/2-seed:ro
+      - ./db/initdb.sh:/docker-entrypoint-initdb.d/0-initdb.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
 volumes:
   bd:
+  fdd-db:
