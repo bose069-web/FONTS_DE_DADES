@@ -1184,6 +1184,47 @@ body:has(.fab.on) .page{padding-bottom:110px}
   .side nav a{min-height:32px}
   .side nav .sec{min-height:24px}
 }
+/* ===== v1.2 · Nou informe: disseny A (una columna, controls iguals i arrossegar i deixar anar) ===== */
+#nform .fstep{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;padding:28px 32px;border-bottom:1px solid var(--line-2)}
+#nform .fs-h{display:flex;gap:12px;align-items:flex-start}
+#nform .fs-h i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+#nform .fs-h h3{margin:3px 0 4px;color:var(--titulo);font-size:17px}
+#nform .fs-h .hint{margin:0;font-size:13px;color:var(--texto-2)}
+#nform .fs-b{min-width:0;display:flex;flex-direction:column;gap:20px}
+#nform .ffld{display:flex;flex-direction:column;gap:8px;min-width:0}
+#nform .ffld>label,#nform .flab{font-size:14px;font-weight:500;color:var(--titulo);margin:0}
+#nform .ffld>label small{font-weight:400;color:var(--texto-2)}
+#nform .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+#nform .fgrid .full{grid-column:1/-1}
+#nform .ffld input:not([type=checkbox]):not([type=radio]),#nform .ffld select,#nform .msel-b{height:40px;width:100%;max-width:none;padding:0 12px;font:inherit;font-size:14px;border:1px solid var(--gris-4);border-radius:6px;color:var(--titulo);background:var(--card)}
+#nform .msel,#nform .cal{max-width:none;margin-top:0}
+#nform .pnote{margin:0}
+#nform .seg.eq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;border:1px solid var(--gris-4);border-radius:6px;overflow:hidden}
+#nform .seg.eq button{min-height:40px;padding:6px 8px;font-size:14px;line-height:1.2;white-space:normal;border-radius:0}
+#nform .srcopt{margin:0;padding:16px;border:2px solid var(--line);border-radius:8px;align-items:flex-start;box-shadow:none}
+#nform .srcopt.on{border-color:var(--azul);background:var(--azul-claro)}
+#nform .srcopt input{margin:2px 0 0;width:18px;height:18px}
+#nform .or{display:flex;align-items:center;gap:12px;margin:-8px 0;font-size:12.5px;color:var(--texto-2)}
+#nform .or::before,#nform .or::after{content:"";flex:1;height:1px;background:var(--line)}
+#nform .drop{min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;border-radius:8px}
+#nform .drop small{margin-top:0}
+#nform .drop .dico{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--azul)}
+#nform .drop .okf{display:inline-flex;align-items:center;gap:8px}
+#nform .views3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#nform .vopt{border:2px solid var(--line);border-radius:8px;padding:14px;min-height:72px;box-shadow:none}
+#nform .vopt[aria-pressed=true]{border-color:var(--azul);background:var(--azul-claro);box-shadow:none}
+#nform .fsum{padding:20px 32px}
+#nform .fsum .btn{min-height:40px}
+@media (max-width:760px){
+  #nform .fstep{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 18px}
+  #nform .fgrid,#nform .views3{grid-template-columns:minmax(0,1fr)}
+  #nform .seg.eq{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;overflow:visible}
+  #nform .seg.eq button{min-height:44px;border:1px solid var(--gris-4);border-radius:6px}
+  #nform .seg.eq button[aria-pressed=true]{border-color:var(--azul)}
+  #nform .seg.eq button:last-child:nth-child(odd){grid-column:1/-1}
+  #nform .fsum{padding:16px 18px}
+  #nform .fsum .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+}
 </style>
 </head>
 <body>
@@ -2717,27 +2758,30 @@ function vNou(editId){
   const cpart = c.per==="c" && (dParts(c.d1).d!==1 || (c.d2!==CAL_MAX && dParts(c.d2).d!==lastDay(2026,dParts(c.d2).m)));
   const pnote = c.per==="c" ? `${fmtRange(c)} · ${ms.length} ${ms.length===1?(LANG==="es"?"mes":"mes"):(LANG==="es"?"meses":"mesos")}.` + (cpart ? " "+(LANG==="es"?`Los datos son mensuales: se incluyen los meses enteros (${ms.length===1?M[ms[0]]:M[ms[0]]+" – "+M[ms[ms.length-1]]}).`:`Les dades són mensuals: s'hi inclouen els mesos sencers (${ms.length===1?M[ms[0]]:M[ms[0]]+" – "+M[ms[ms.length-1]]}).`) : "")
     : c.per==="cur" ? t("pn_cur") : ms.length===1 ? t("pn_one", cap(M[ms[0]])+" 2026", M[ms[0]]) : t("pn_many", cap(perLabel(c)), ms.length);
-  const step=(n,h,hint,body)=>`<div class="fstep"><i>${n}</i><div><h3>${esc(h)}</h3>${hint?`<p class="hint">${esc(hint)}</p>`:""}${body}</div></div>`;
+  const step=(n,h,hint,body)=>`<div class="fstep"><div class="fs-h"><i>${n}</i><div><h3>${esc(h)}</h3>${hint?`<p class="hint">${esc(hint)}</p>`:""}</div></div><div class="fs-b">${body}</div></div>`;
   const ck=`<span class="ck">${icon("check",13)}</span>`;
+  const segEq=(name,opts,val,lab)=>`<div class="seg eq" role="group" aria-label="${esc(lab)}">${opts.map(([k,l])=>`<button type="button" data-${name}="${k}" aria-pressed="${val===k}">${esc(l)}</button>`).join("")}</div>`;
   $("#view").innerHTML = `<section class="card" id="nform">
     <div class="card-h"><h2>${esc(t("cfg_t"))}</h2>${ed?cnt(t("from_v",vnum(ed))):""}</div>
     ${ed?"":step(1,t("st1"),t("st1_h"),`
       <label class="srcopt ${NI.src==="carg"?"on":""}"><input type="radio" name="src" value="carg" ${NI.src==="carg"?"checked":""}><span><b>${esc(t("src_loaded"))}</b><small>${esc(t("src_loaded_s"))}</small></span></label>
+      <div class="or" aria-hidden="true">${LANG==="es"?"o bien":"o bé"}</div>
       <label class="drop ${NI.src==="file"?"on":""}" id="drop"><input type="file" id="file" accept=".csv,.xlsx,.xls" hidden>
-        ${NI.file?`<span class="okf">${icon("check",15)} ${esc(NI.file)}</span><small>${esc(t("file_ok"))}</small>`:`${icon("up",22)}<div>${t("drop_h")}</div><small>${esc(t("drop_s"))}</small>`}</label>`)}
+        ${NI.file?`<span class="okf">${icon("check",15)} ${esc(NI.file)}</span><small>${esc(t("file_ok"))}</small>`:`<span class="dico">${icon("up",22)}</span><div>${t("drop_h")}</div><small>${esc(t("drop_s"))}</small>`}</label>`)}
     ${step(ed?1:2,t("st2"),"",`
-      <div class="frow"><span>${esc(t("th_plt"))}</span><select id="npl" ${ed?"disabled":""}>${S.plantillas.filter(p=>p.estado==="activa").map(p=>`<option value="${p.id}" ${p.id===NI.plantilla?"selected":""} ${p.gen?"":"disabled"}>${esc(p.nombre)}${p.gen?"":" · "+esc(t("soon").toLowerCase())}</option>`).join("")}</select></div>
-      <div class="frow"><span>${esc(t("th_per"))}</span><div>${pills("per",per,c.per)}
+      <div class="ffld"><label for="npl">${esc(t("th_plt"))}</label><select id="npl" ${ed?"disabled":""}>${S.plantillas.filter(p=>p.estado==="activa").map(p=>`<option value="${p.id}" ${p.id===NI.plantilla?"selected":""} ${p.gen?"":"disabled"}>${esc(p.nombre)}${p.gen?"":" · "+esc(t("soon").toLowerCase())}</option>`).join("")}</select></div>
+      <div class="ffld"><span class="flab">${esc(t("th_per"))}</span>${segEq("per",per,c.per,t("th_per"))}
         ${c.per==="c"?calHTML(c):""}
-        <p class="pnote">${esc(pnote)}</p></div></div>`)}
-    ${step(ed?2:3,t("st3"),t("st3_h"),`
-      <div class="frow"><span>${esc(t("f_com"))}</span><div><div class="msel" id="mcom"><button type="button" class="msel-b" id="mcomb" aria-haspopup="listbox" aria-expanded="${MCOM}"><span>${esc(comLbl(c.com))}</span></button>
+        <p class="pnote">${esc(pnote)}</p></div>`)}
+    ${step(ed?2:3,t("st3"),t("st3_h"),`<div class="fgrid">
+      <div class="ffld"><span class="flab">${esc(t("f_com"))}</span><div class="msel" id="mcom"><button type="button" class="msel-b" id="mcomb" aria-haspopup="listbox" aria-expanded="${MCOM}"><span>${esc(comLbl(c.com))}</span></button>
         <div class="msel-p" ${MCOM?"":"hidden"}>${COM.map(k=>`<label><input type="checkbox" data-comk="${esc(k)}" ${c.com.includes(k)?"checked":""}>${esc(k)}</label>`).join("")}
         <div class="msel-f"><button type="button" class="link" id="allc" style="font-size:13px">${esc(c.com.length===COM.length?t("rm_all"):t("add_all"))}</button><button type="button" class="btn sm solid" id="mcomok">${esc(LANG==="es"?"Hecho":"Fet")}</button></div></div></div>
-        ${c.com.length&&c.com.length<COM.length?`<div class="msel-tags">${c.com.map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}</div></div>
-      <div class="frow"><span>${esc(t("f_tipo"))}</span><div class="seg" role="group">${[["tots",t("tp_tots")],["mun",t("tp_mun")],["ind",t("tp_ind")]].map(([k,l])=>`<button type="button" data-tipo="${k}" aria-pressed="${c.tipo===k}">${esc(l)}</button>`).join("")}</div></div>
-      <div class="frow"><span>${esc(t("f_agr"))}</span><div class="seg" role="group">${Object.entries(G()).map(([k,l])=>`<button type="button" data-agr="${k}" aria-pressed="${c.agrupa===k}">${esc(l)}</button>`).join("")}</div></div>
-      <div class="frow"><span>${esc(t("g_punt"))} <small style="color:var(--texto-2);font-weight:400">${esc(t("optional"))}</small></span><div><input id="npt" list="pts" placeholder="${esc(t("punt_ph"))}" value="${esc(c.punt)}"><datalist id="pts">${PUNTS.map(p=>`<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("")}</datalist></div></div>`)}
+        ${c.com.length&&c.com.length<COM.length?`<div class="msel-tags">${c.com.map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}</div>
+      <div class="ffld"><label for="npt">${esc(t("g_punt"))} <small>${esc(t("optional"))}</small></label><input id="npt" list="pts" placeholder="${esc(t("punt_ph"))}" value="${esc(c.punt)}"><datalist id="pts">${PUNTS.map(p=>`<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("")}</datalist></div>
+      <div class="ffld full"><span class="flab">${esc(t("f_tipo"))}</span>${segEq("tipo",[["tots",t("tp_tots")],["mun",t("tp_mun")],["ind",t("tp_ind")]],c.tipo,t("f_tipo"))}</div>
+      <div class="ffld full"><span class="flab">${esc(t("f_agr"))}</span>${segEq("agr",Object.entries(G()),c.agrupa,t("f_agr"))}</div>
+    </div>`)}
     ${step(ed?3:4,t("st4"),t("st4_h"),`<div class="views3">${[["r",t("v_r"),t("v_r_s")],["t",t("v_t"),t("v_t_s")],["g",t("v_g"),t("v_g_s")]].map(([k,l,s])=>`<button type="button" class="vopt" data-ver="${k}" aria-pressed="${!!c.ver[k]}">${ck}<span><b>${esc(l)}</b><small>${esc(s)}</small></span></button>`).join("")}</div>`)}
     <div class="fsum"><p id="nsum"></p><span class="err" id="nerr" hidden></span><div class="acts"><a class="btn" href="${ed?"#informe/"+ed.id:"#inicio"}">${esc(t("cancel"))}</a><button class="btn solid" type="button" id="ngen">${esc(ed?t("save_new_v"):t("gen_inf"))}</button></div></div>
   </section>`;
