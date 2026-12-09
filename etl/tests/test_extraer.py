@@ -29,3 +29,26 @@ def test_limite_de_fragmentos(conn, tmp_path):
 def test_formato_no_soportado(tmp_path):
     with pytest.raises(ValueError):
         extraer.extraer(tmp_path / "x.csv")
+
+
+def test_excel_del_backend(tmp_path):
+    """El Excel que exporta el backend: hoja Taula con título, «Versió N» y tabla; hoja Resum aparte."""
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Taula"
+    ws.append(["Subministrament, setembre 2026"])
+    ws.append(["Versió 1"])
+    ws.append([])
+    ws.append(["", "Volum (m³)", "Consorciats"])
+    ws.append(["Tarragonès", 2100000.5, 12])
+    ws.append(["Total", 6500000.25, 60])
+    wb.create_sheet("Resum").append(["El volum subministrat al setembre baixa un 3 %."])
+    wb.save(tmp_path / "b.xlsx")
+
+    frags = extraer.extraer(tmp_path / "b.xlsx")
+    assert all(texto.startswith("Subministrament, setembre 2026 · ") for _, texto in frags)
+    assert [t for t, _ in frags] == ["tabla", "resumen"]
+    assert "Tarragonès; Volum (m³): 2100000.5" in frags[0][1]
+    assert "Versió" not in " ".join(texto for _, texto in frags)
