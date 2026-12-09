@@ -49,6 +49,11 @@
   "es": "Elige al menos un archivo y un destinatario.",
   "http": 422
  },
+ "ERROR_INTERNO": {
+  "ca": "Hi ha hagut un error inesperat. Torna-ho a provar; si continua, avisa el suport.",
+  "es": "Ha habido un error inesperado. Vuelve a probar; si sigue, avisa a soporte.",
+  "http": 500
+ },
  "LOTE_CON_DECISIONES": {
   "ca": "No es pot anul·lar un lot amb decisions preses.",
   "es": "No se puede anular un lote con decisiones tomadas.",
