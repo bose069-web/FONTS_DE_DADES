@@ -6,10 +6,11 @@ from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, EmailStr, Field
 
 from ..auth import ctx, requiere
-from ..comun import j, usuario_breve
+from ..comun import actividad_json, j, usuario_breve
 from ..config import config
 from ..db import Ctx
 from ..errores import ErrorApi
+from ..rutas_disco import normalizar_carpeta
 
 r = APIRouter()
 Rol = Literal["redactor", "revisor", "admin"]
@@ -47,6 +48,8 @@ def obtener_yo(c: Ctx = Depends(ctx, scope="function")):
 @r.patch("/yo", tags=["Sessió"])
 def actualizar_yo(body: Preferencias, c: Ctx = Depends(ctx, scope="function")):
     cambios = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    if "ruta_archivador" in cambios:
+        cambios["ruta_archivador"] = normalizar_carpeta(cambios["ruta_archivador"], "ruta_archivador")
     with c.sistema():  # la política de usuario solo deja escribir al admin; cada uno cambia lo suyo aquí
         for k, v in cambios.items():
             c.ejecutar(f"update usuario set {k} = %s where id = %s", (j(v) if k == "preferencias" else v, c.usuario_id))
@@ -83,7 +86,8 @@ def _plantilla_json(c: Ctx, p: dict) -> dict:
     dest = c.todos("""select d.id, d.nombre, d.tipo::text as tipo, d.email::text as email, d.activo from plantilla_destinatario pd
                       join destinatario d on d.id = pd.destinatario_id where pd.plantilla_id = %s order by d.nombre""", (p["id"],))
     return {"id": p["id"], "codigo": p["codigo"], "nombre": p["nombre"], "periodicidad": p["periodicidad"],
-            "departamento": p["departamento"], "estado": "activa" if p["activa"] else "inactiva",
+            "departamento_id": p["departamento_id"], "departamento": p["departamento"],
+            "estado": "activa" if p["activa"] else "inactiva",
             "secciones": p["secciones"], "destinatarios": dest, "tipo": "dades" if p["codigo"] == "subministrament" else "text"}
 
 
@@ -160,6 +164,27 @@ def actualizar_usuario(usuario_id: str, body: UsuarioCambios, c: Ctx = Depends(c
         raise ErrorApi("NO_ENCONTRADO")
     if body.roles is not None and not body.roles:
         raise ErrorApi("SIN_ROLES", status=422)
+    # Que nadie se quede fuera: ni el admin se quita a sí mismo el acceso, ni se queda el equipo sin admin
+    # (Schemathesis como admin desactivó a Laia y ya nadie podía administrar).
+    pierde_admin = body.activo is False or (body.roles is not None and "admin" not in body.roles)
+    if pierde_admin:
+        if usuario_id == c.usuario_id:
+            raise ErrorApi("VALIDACION", {"roles": "No et pots treure l'accés d'administració a tu mateix."}, status=409)
+        with c.sistema():
+            otros = c.uno("""select count(*) as n from usuario_rol r join usuario u on u.id = r.usuario_id
+                             where r.rol = 'admin' and u.activo and u.id::text <> %s""", (usuario_id,))["n"]
+        if otros == 0:
+            raise ErrorApi("VALIDACION", {"roles": "Ha de quedar almenys una persona amb accés d'administració."}, status=409)
+    # No se quita el rol a quien tiene lotes en marcha con ese rol (el lote se quedaría sin redactora o revisor)
+    if body.roles is not None or body.activo is False:
+        nuevos = set(body.roles) if body.roles is not None else set()
+        with c.sistema():
+            for rol, col in (("redactor", "redactor_id"), ("revisor", "revisor_id")):
+                if (body.activo is False or rol not in nuevos) and c.uno(
+                        f"select 1 from lote_revision where {col}::text = %s and estado in ('abierto', 'en_revision') limit 1",
+                        (usuario_id,)):
+                    raise ErrorApi("VALIDACION", {"roles": f"Té lots en revisió com a {rol}. Tanca'ls o anul·la'ls abans."},
+                                   status=409)
     for k in ("nombre", "departamento_id", "activo"):
         v = getattr(body, k)
         if v is not None:
@@ -238,5 +263,4 @@ def borrar_filtro(filtro_id: int, c: Ctx = Depends(ctx, scope="function")):
 def actividad(limite: int = 50, c: Ctx = Depends(ctx, scope="function")):
     """La propia; el admin ve la de todo el equipo (políticas de auditoría de Héctor)."""
     filas = c.todos("select * from auditoria order by creado_en desc limit %s", (min(max(limite, 1), 200),))
-    return [{"id": a["id"], "usuario": usuario_breve(c, a["actor_id"]), "entidad": a["entidad"], "entidad_id": a["entidad_id"],
-             "accion": a["accion"], "datos": a["datos"], "fecha": a["creado_en"].isoformat()} for a in filas]
+    return [actividad_json(c, a) for a in filas]

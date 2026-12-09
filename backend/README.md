@@ -67,3 +67,21 @@ pytest -q        # 51 passed
 - **Vectorizar:** lo hace el paquete de Izan, llamado por la API después de exportar (`EMBEDDINGS=ollama` con bge-m3, o `hashing` para pruebas).
 - **Informes con secciones (Sequera, Memòria…):** el MVP es «Subministrament mensual» (alcance del 17/11).
 - **Datos de CSV/Excel subidos (`archivo_datos_id`):** de momento se usan los datos cargados del CAT.
+
+## Monkey test (Izan, 4/12) · arreglado el 9/12
+
+| Fallo | Arreglo | Test |
+|---|---|---|
+| 1–2 · ids enormes → «out of range» (500) | Cualquier error de datos de Postgres (rango, NUL, uuid) → 422 `VALIDACION` | `test_monkey.py` |
+| 3–4 · rutas `/v1/...` raras caían en el servidor de la web | `/v1/...` desconocida → 404 `NO_ENCONTRADO` en JSON | `test_monkey.py` |
+| 5–7 · carácter NUL (`\u0000`) | 422 `VALIDACION` | `test_monkey.py` |
+| 8 · **seguridad**: una carpeta podía apuntar fuera del almacén (`..`, `\\srv\...`) | Carpetas solo como `/a/b` dentro de `ALMACEN_DIR` (`app/rutas_disco.py`); exportar, sincronizar, descargar y vectorizar lo comprueban | `test_monkey.py` |
+| Exportar dos veces → `FileExistsError` | Nombre libre en la base y en el disco; nunca sobrescribe | `test_monkey.py` |
+| Contrato: listas, campos y 6 rutas sin hacer | `openapi.yaml` 0.4.0: listas como arrays, campos que faltaban, errores en cada ruta; lo no hecho va a `docs/api-pendiente.md` | Schemathesis |
+
+Encontrados al repetirlo: el admin podía desactivarse a sí mismo y quedarse el equipo sin admin, y se podía
+quitar el rol a quien tenía lotes en marcha (luego daba 500). Ahora responde 409.
+Cualquier otro error inesperado sale como `ERROR_INTERNO` en catalán, sin traza.
+
+Schemathesis (semilla `20261204`, como nvalls y como lsoler): **0 errores 500** y todas las respuestas
+cumplen el contrato. Única excepción esperada: `POST /usuarios` responde 503 en local porque no hay Supabase.

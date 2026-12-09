@@ -5,7 +5,11 @@ Cada error tiene un código estable (el frontend decide con el código, no con e
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+import logging
+
 import psycopg
+
+log = logging.getLogger("fdd.api")
 
 CATALOGO: dict[str, tuple[int, str, str]] = {
     "NO_AUTENTICADO": (401, "Cal iniciar sessió.", "Hay que iniciar sesión."),
@@ -40,6 +44,8 @@ CATALOGO: dict[str, tuple[int, str, str]] = {
                        "Este archivo todavía no se ha analizado. Elige el departamento a mano."),
     "DEPARTAMENTO_SIN_DECIDIR": (422, "Confirma o canvia el departament de cada arxiu abans d'enviar.",
                                  "Confirma o cambia el departamento de cada archivo antes de enviar."),
+    "ERROR_INTERNO": (500, "Hi ha hagut un error inesperat. Torna-ho a provar; si continua, avisa el suport.",
+                      "Ha habido un error inesperado. Vuelve a probar; si sigue, avisa a soporte."),
     "PROPUESTA_YA_RESUELTA": (409, "Aquest arxiu ja està enviat: el departament no es pot desfer.",
                               "Este archivo ya está enviado: el departamento no se puede deshacer."),
 }
@@ -113,13 +119,44 @@ def traducir_db(e: psycopg.Error) -> ErrorApi:
     for patron, codigo in _DB:
         if patron in texto:
             return ErrorApi(codigo)
+    if "no tiene rol de redactor" in texto:  # trigger de Héctor: el lote es de alguien que ya no es redactor
+        return ErrorApi("VALIDACION", detalle="La redactora d'aquest lot ja no té el rol de redactor.", status=409)
     if isinstance(e, psycopg.errors.InsufficientPrivilege):
         return ErrorApi("SIN_PERMISO")
     if isinstance(e, psycopg.errors.UniqueViolation):
         return ErrorApi("VALIDACION", detalle="duplicado")
+    if isinstance(e, psycopg.errors.ForeignKeyViolation):  # un id que no existe (plantilla, departamento…)
+        return ErrorApi("VALIDACION", detalle="Fa referència a una cosa que no existeix.")
+    if isinstance(e, psycopg.errors.CheckViolation):
+        return ErrorApi("VALIDACION", detalle="Algun valor no compleix les regles.")
+    # Número fuera de rango, carácter NUL, texto que no es un uuid… (monkey test, fallos 1, 2, 5–7)
+    if isinstance(e, psycopg.DataError):
+        return ErrorApi("VALIDACION", detalle="Algun valor és massa gran o té caràcters no vàlids.")
     raise e
 
 
 async def manejar_db(_: Request, e: psycopg.Error):
-    err = traducir_db(e)
+    try:
+        err = traducir_db(e)
+    except psycopg.Error:
+        log.exception("Error de base de datos no previsto")
+        return JSONResponse(cuerpo("ERROR_INTERNO"), status_code=500)
     return JSONResponse(cuerpo(err.codigo, err.campos, err.detalle), status_code=err.status)
+
+
+async def manejar_http(_: Request, e):
+    """Errores HTTP de Starlette con el mismo formato que los nuestros.
+    Un cuerpo que no se puede leer (400) se trata como un formulario no válido (422)."""
+    if e.status_code == 400:
+        return JSONResponse(cuerpo("VALIDACION", detalle="No s'ha pogut llegir el cos de la petició."), status_code=422)
+    codigo = {401: "NO_AUTENTICADO", 403: "SIN_PERMISO", 404: "NO_ENCONTRADO", 422: "VALIDACION"}.get(e.status_code)
+    if codigo:
+        return JSONResponse(cuerpo(codigo), status_code=e.status_code)
+    return JSONResponse(cuerpo("ERROR_INTERNO") if e.status_code >= 500 else {"codigo": "HTTP", "detalle": str(e.detail)},
+                        status_code=e.status_code, headers=getattr(e, "headers", None))
+
+
+async def manejar_inesperado(_: Request, e: Exception):
+    """Cualquier otra excepción: se registra y la UI recibe el error en catalán, no una traza."""
+    log.exception("Error no previsto: %s", e)
+    return JSONResponse(cuerpo("ERROR_INTERNO"), status_code=500)

@@ -1,6 +1,7 @@
 """B4 · Informes: generar (F1–F2), filtrar y agrupar (F3–F4), cambios (F5),
 resumen (F6), versiones y deshacer (F7), exportar (F8)."""
 import hashlib
+from urllib.parse import quote
 from datetime import date
 from typing import Literal
 
@@ -9,13 +10,14 @@ from pydantic import BaseModel, Field
 
 from .. import calculo, vectorizacion
 from ..auth import ctx, requiere
-from ..comun import j, usuario_breve
+from ..comun import actividad_json, j, usuario_breve
 from ..config import config
 from ..db import Ctx
 from ..errores import ErrorApi
 from ..exportar import MIME, exportar
 from ..interprete import interpretar
 from ..resumen import resumir
+from ..rutas_disco import en_almacen, en_almacen_o_error, normalizar_carpeta
 
 r = APIRouter(tags=["Informes"])
 
@@ -72,7 +74,8 @@ def _dump(p: dict) -> dict:
 
 
 def _plantilla(c: Ctx, plantilla_id: int) -> dict:
-    p = c.uno("""select p.id, p.codigo, p.nombre, p.periodicidad, p.activa, p.departamento_id, d.nombre as departamento
+    p = c.uno("""select p.id, p.codigo, p.nombre, p.periodicidad, p.activa, p.departamento_id, p.secciones,
+                        d.nombre as departamento
                  from plantilla_informe p join departamento d on d.id = p.departamento_id where p.id = %s""", (plantilla_id,))
     if not p:
         raise ErrorApi("NO_ENCONTRADO")
@@ -81,7 +84,9 @@ def _plantilla(c: Ctx, plantilla_id: int) -> dict:
 
 def _plantilla_json(p: dict) -> dict:
     return {"id": p["id"], "codigo": p["codigo"], "nombre": p["nombre"], "periodicidad": p["periodicidad"],
-            "departamento": p["departamento"], "estado": "activa" if p["activa"] else "inactiva", "tipo": "dades"}
+            "departamento_id": p["departamento_id"], "departamento": p["departamento"],
+            "estado": "activa" if p["activa"] else "inactiva", "secciones": p["secciones"] or [],
+            "tipo": "dades", "tipo_informe": "dades" if p["codigo"] == "subministrament" else "text"}
 
 
 def _informe_row(c: Ctx, informe_id: int) -> dict:
@@ -134,10 +139,8 @@ def _informe_json(c: Ctx, i: dict, avisos: list | None = None) -> dict:
                     where v.informe_id = %s and l.estado <> 'anulado' order by l.creado_en desc limit 1""", (i["id"],))
     out["lote"] = lote
     out["avisos"] = avisos or []
-    out["seguimiento"] = [
-        {"accion": a["accion"], "usuario": usuario_breve(c, a["actor_id"]), "fecha": a["creado_en"].isoformat()}
-        for a in c.todos("select * from auditoria where entidad = 'informe' and entidad_id = %s order by creado_en", (str(i["id"]),))
-    ]
+    out["seguimiento"] = [actividad_json(c, a) for a in c.todos(
+        "select * from auditoria where entidad = 'informe' and entidad_id = %s order by creado_en", (str(i["id"]),))]
     return out
 
 
@@ -202,8 +205,21 @@ def listar_versiones(informe_id: int, c: Ctx = Depends(ctx, scope="function")):
     _informe_row(c, informe_id)
     filas = c.todos("select * from version_informe where informe_id = %s order by numero desc", (informe_id,))
     actual = filas[0]["numero"] if filas else None
-    return [{"numero": v["numero"], "parametros": v["parametros"], "creado_por": usuario_breve(c, v["creado_por"]),
-             "creado_en": v["creado_en"].isoformat(), "actual": v["numero"] == actual,
+    peticiones = {x["version_resultado_id"]: x["peticion"] for x in c.todos(
+        "select version_resultado_id, peticion from cambio where informe_id = %s and version_resultado_id is not null", (informe_id,))}
+    recuperadas = {(x["datos"] or {}).get("nueva"): (x["datos"] or {}).get("desde") for x in c.todos(
+        "select datos from auditoria where entidad = 'informe' and entidad_id = %s and accion = 'version_recuperada'", (str(informe_id),))}
+
+    def descripcion(v):
+        if v["id"] in peticiones:
+            return peticiones[v["id"]]
+        if v["numero"] in recuperadas:
+            return f"Recuperada de la versió {recuperadas[v['numero']]}"
+        return "Informe generat" if v["numero"] == 1 else f"Versió {v['numero']}"
+
+    return [{"numero": v["numero"], "descripcion": descripcion(v), "parametros": v["parametros"],
+             "creado_por": usuario_breve(c, v["creado_por"]), "creado_en": v["creado_en"].isoformat(),
+             "actual": v["numero"] == actual, "es_actual": v["numero"] == actual,
              "total_m3": v["tabla"].get("total", {}).get("valores", {}).get("volumen_m3")} for v in filas]
 
 
@@ -327,6 +343,7 @@ def _carpeta_destino(c: Ctx, carpeta_id: int | None) -> dict:
             raise ErrorApi("NO_ENCONTRADO")
         return cp
     ruta = c.uno("select ruta_archivador from usuario where id = %s", (c.usuario_id,))["ruta_archivador"] or f"/arxiu/{c.usuario_id}"
+    ruta = normalizar_carpeta(ruta, "ruta_archivador")
     cp = c.uno("select * from carpeta where usuario_id = %s and ruta = %s", (c.usuario_id, ruta))
     return cp or c.uno("insert into carpeta (usuario_id, ruta) values (%s, %s) returning *", (c.usuario_id, ruta))
 
@@ -357,15 +374,26 @@ def exportar_informe(informe_id: int, body: ExportacionNueva, tareas: Background
     datos = exportar(body.formato, titulo, _version_json(c, v))
     carpeta = _carpeta_destino(c, body.carpeta_id)
 
+    dir_carpeta = en_almacen_o_error(carpeta["ruta"])  # nunca fuera de ALMACEN_DIR (monkey test, fallo 8)
+    try:
+        dir_carpeta.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        raise ErrorApi("VALIDACION", {"carpeta_id": "No es pot fer servir aquesta carpeta."})
     base = f"{pl['nombre'].split()[0]}_{v['parametros']['periodo_inicio'][:7]}_v{v['numero']}"
-    nombre, n = f"{base}.{body.formato}", 1
-    while c.uno("select 1 from archivo where carpeta_id = %s and ruta = %s", (carpeta["id"], f"{carpeta['ruta']}/{nombre}")):
-        n += 1
-        nombre = f"{base}_{n}.{body.formato}"
-    ruta = f"{carpeta['ruta']}/{nombre}"
-    destino = config().almacen_dir / ruta.lstrip("/")
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_bytes(datos)
+    # Nombre libre en la base Y en el disco; «xb» no sobrescribe nunca (exportar dos veces, monkey test)
+    for n in range(1, 1000):
+        nombre = f"{base}.{body.formato}" if n == 1 else f"{base}_{n}.{body.formato}"
+        ruta = f"{carpeta['ruta']}/{nombre}"
+        if c.uno("select 1 from archivo where carpeta_id = %s and ruta = %s", (carpeta["id"], ruta)):
+            continue
+        try:
+            with open(dir_carpeta / nombre, "xb") as fh:
+                fh.write(datos)
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise ErrorApi("VALIDACION", {"carpeta_id": "Hi ha massa exportacions amb aquest nom a la carpeta."}, status=409)
 
     a = c.uno(
         """insert into archivo (carpeta_id, nombre_archivo, ruta, hash, mime, tamano_bytes, periodo, tipo,
@@ -389,8 +417,10 @@ def descargar(archivo_id: int, c: Ctx = Depends(ctx, scope="function")):
     a = c.uno("select nombre_archivo, ruta, mime from archivo where id = %s", (archivo_id,))
     if not a:
         raise ErrorApi("NO_ENCONTRADO")
-    f = config().almacen_dir / a["ruta"].lstrip("/")
-    if not f.is_file():
+    f = en_almacen(a["ruta"])
+    if f is None or not f.is_file():
         raise ErrorApi("NO_ENCONTRADO")
+    nombre = a["nombre_archivo"]
+    ascii_ = "".join(ch if 32 <= ord(ch) < 127 and ch not in '"\\' else "_" for ch in nombre)
     return Response(f.read_bytes(), media_type=a["mime"] or "application/octet-stream",
-                    headers={"Content-Disposition": f'attachment; filename="{a["nombre_archivo"]}"'})
+                    headers={"Content-Disposition": f"attachment; filename=\"{ascii_}\"; filename*=UTF-8''{quote(nombre)}"})

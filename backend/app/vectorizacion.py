@@ -22,6 +22,7 @@ from fdd_datos.extraer import extraer
 from .config import config
 from .db import Ctx
 from .errores import ErrorApi
+from .rutas_disco import en_almacen
 
 log = logging.getLogger("fdd.vectorizacion")
 
@@ -59,7 +60,7 @@ def _filas_tupla(conn):
 
 def _ruta(conn, archivo_id: int):
     r = conn.execute("select ruta from archivo where id = %s", (archivo_id,)).fetchone()
-    return config().almacen_dir / r[0].lstrip("/") if r else None
+    return en_almacen(r[0]) if r else None
 
 
 def _vectorizar(conn, archivo_id: int, emb) -> int:

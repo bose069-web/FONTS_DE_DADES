@@ -20,6 +20,14 @@ def usuario_breve(ctx: Ctx, uid) -> dict | None:
     return breve(r)
 
 
+def actividad_json(ctx: Ctx, a: dict) -> dict:
+    """Una fila de auditoría como `Actividad` del contrato. `usuario` y `fecha` se mantienen por la maqueta."""
+    quien = usuario_breve(ctx, a["actor_id"])
+    return {"id": a["id"], "actor": quien, "usuario": quien, "entidad": a["entidad"], "entidad_id": a["entidad_id"],
+            "accion": a["accion"], "datos": a["datos"] or {}, "creado_en": a["creado_en"].isoformat(),
+            "fecha": a["creado_en"].isoformat()}
+
+
 # ---- Archivos ---------------------------------------------------------------
 
 ARCHIVO_SQL = """

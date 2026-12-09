@@ -53,5 +53,8 @@ def token_dev(p: PeticioToken):
     return {"access_token": token, "token_type": "bearer"}
 
 
+# La ruta «/v1 desconocida» de app/main.py tiene que ir después de /v1/dev/token.
+app.router.routes.sort(key=lambda r: getattr(r, "path", "") == "/v1/{resto:path}")
+
 if FRONTEND.is_dir():
     app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

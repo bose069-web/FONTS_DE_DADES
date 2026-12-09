@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Font de Dades · API del CAT
-  version: 0.3.0-esborrany
+  version: 0.4.0-esborrany
   summary: Contrato Frontend ↔ Backend (tarea B2, fase 1)
   description: |
     Borrador del contrato de la API para la herramienta de informes del Consorci d'Aigües de Tarragona.
@@ -64,6 +64,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Usuario" }
         "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     patch:
       tags: [Sessió]
       summary: Cambiar idioma, tema, preferencias o ruta del archivador
@@ -80,6 +84,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Usuario" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Catàlegs
   /departamentos:
@@ -95,6 +104,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Departamento" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /comarcas:
     get:
       tags: [Catàlegs]
@@ -108,6 +122,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Comarca" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /consorciados:
     get:
       tags: [Catàlegs]
@@ -124,6 +143,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Consorciado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /puntos-entrega:
     get:
       tags: [Catàlegs]
@@ -139,6 +163,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/PuntoEntrega" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /plantillas:
     get:
       tags: [Catàlegs]
@@ -155,6 +184,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Plantilla" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /plantillas/{plantilla_id}:
     parameters:
       - $ref: "#/components/parameters/PlantillaId"
@@ -169,6 +203,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Plantilla" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     patch:
       tags: [Administració]
       summary: Editar plantilla (solo admin)
@@ -187,6 +225,10 @@ paths:
               schema: { $ref: "#/components/schemas/Plantilla" }
         "403": { $ref: "#/components/responses/SinPermiso" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Informes (F1–F8)
   /informes:
@@ -202,17 +244,17 @@ paths:
         - $ref: "#/components/parameters/PorPagina"
       responses:
         "200":
-          description: Página de informes
+          description: Lista de informes (sin paginar de momento)
           content:
             application/json:
               schema:
-                type: object
-                required: [datos, total]
-                properties:
-                  datos:
-                    type: array
-                    items: { $ref: "#/components/schemas/InformeResumen" }
-                  total: { type: integer }
+                type: array
+                items: { $ref: "#/components/schemas/InformeResumen" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Informes]
       summary: Crear informe y generar la versión 1 (F1, F2, F3, F4, F6)
@@ -241,6 +283,10 @@ paths:
               schema: { $ref: "#/components/schemas/Informe" }
         "403": { $ref: "#/components/responses/SinPermiso" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -255,6 +301,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Informe" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/versiones:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -270,6 +320,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/VersionResumen" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/versiones/{numero}:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -285,6 +340,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Version" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/versiones/{numero}/recuperar:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -304,6 +363,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Version" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/cambios:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -321,6 +385,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Cambio" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Informes]
       summary: Proponer un cambio con controles o en lenguaje natural (F5)
@@ -354,6 +423,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/cambios/{cambio_id}/confirmar:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -365,12 +438,17 @@ paths:
       operationId: confirmarCambio
       x-roles: [redactor]
       responses:
-        "201":
-          description: Nueva versión
+        "200":
+          description: El cambio confirmado, con `version_resultado` (la versión nueva)
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Version" }
+              schema: { $ref: "#/components/schemas/Cambio" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/cambios/{cambio_id}/descartar:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -387,6 +465,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Cambio" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /informes/{informe_id}/exportaciones:
     parameters:
       - $ref: "#/components/parameters/InformeId"
@@ -402,6 +485,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Exportacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Informes]
       summary: Exportar una versión a PDF, Excel o Word y guardarla en la carpeta (F8)
@@ -422,65 +510,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Exportacion" }
         "422": { $ref: "#/components/responses/Validacion" }
-  /informes/{informe_id}/versiones/{numero}/comentarios:
-    x-pendiente: "Decisión 1 (comentarios por sección)"
-    parameters:
-      - $ref: "#/components/parameters/InformeId"
-      - $ref: "#/components/parameters/NumeroVersion"
-    get:
-      tags: [Informes]
-      summary: Comentarios del revisor por sección
-      operationId: listarComentarios
-      responses:
-        "200":
-          description: Lista
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: "#/components/schemas/ComentarioRevision" }
-    post:
-      tags: [Informes]
-      summary: Comentar una sección o responder a un comentario
-      operationId: crearComentario
-      x-roles: [revisor, redactor]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/ComentarioNuevo" }
-      responses:
-        "201":
-          description: Comentario creado
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ComentarioRevision" }
-        "422": { $ref: "#/components/responses/Validacion" }
-  /comentarios/{comentario_id}:
-    x-pendiente: "Decisión 1 (comentarios por sección)"
-    parameters:
-      - { name: comentario_id, in: path, required: true, schema: { type: integer } }
-    patch:
-      tags: [Informes]
-      summary: Marcar un comentario como aplicado
-      operationId: actualizarComentario
-      x-roles: [redactor]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [aplicado]
-              properties:
-                aplicado: { type: boolean }
-      responses:
-        "200":
-          description: Comentario actualizado
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ComentarioRevision" }
-
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   # ------------------------------------------------------------------ Arxius
   /carpetas:
     get:
@@ -495,6 +529,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Carpeta" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Arxius]
       summary: Vincular una carpeta
@@ -515,6 +554,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Carpeta" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /carpetas/{carpeta_id}/sincronizar:
     parameters:
       - { name: carpeta_id, in: path, required: true, schema: { type: integer } }
@@ -529,6 +573,12 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Tarea" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /tareas/{tarea_id}:
     parameters:
       - { name: tarea_id, in: path, required: true, schema: { type: string } }
@@ -542,6 +592,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Tarea" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /archivos:
     get:
       tags: [Arxius]
@@ -559,39 +614,17 @@ paths:
         - $ref: "#/components/parameters/PorPagina"
       responses:
         "200":
-          description: Página de archivos
+          description: Lista de archivos (sin paginar de momento)
           content:
             application/json:
               schema:
-                type: object
-                required: [datos, total]
-                properties:
-                  datos:
-                    type: array
-                    items: { $ref: "#/components/schemas/Archivo" }
-                  total: { type: integer }
-    post:
-      tags: [Arxius]
-      summary: Subir un CSV o Excel de datos para un informe (paso 1 de Nou informe)
-      operationId: subirArchivo
-      x-roles: [redactor]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [archivo]
-              properties:
-                archivo: { type: string, format: binary }
-                carpeta_id: { type: integer }
-      responses:
-        "201":
-          description: Archivo subido y validado (columnas data, punt_entrega, volum_m3)
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Archivo" }
+                type: array
+                items: { $ref: "#/components/schemas/Archivo" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /archivos/{archivo_id}:
     parameters:
       - $ref: "#/components/parameters/ArchivoId"
@@ -606,41 +639,28 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ArchivoDetalle" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
-    patch:
-      tags: [Arxius]
-      summary: Corregir la clasificación (periodo, tipo, zona) a mano
-      description: Al corregir, `requiere_revision` pasa a `false` y queda en la auditoría.
-      operationId: actualizarArchivo
-      x-roles: [redactor]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/ArchivoCambios" }
-      responses:
-        "200":
-          description: Archivo actualizado
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ArchivoDetalle" }
-        "409":
-          description: El archivo está en un lote y ya tiene decisión (`ARCHIVO_BLOQUEADO`)
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /archivos/{archivo_id}/contenido:
     parameters:
       - $ref: "#/components/parameters/ArchivoId"
     get:
       tags: [Arxius]
-      summary: Descargar el archivo (redirige a una URL firmada de Storage)
+      summary: Descargar el archivo (lo sirve la API desde ALMACEN_DIR)
       operationId: descargarArchivo
       responses:
-        "302":
-          description: Redirección a la URL firmada (caduca a los 5 minutos)
-          headers:
-            Location:
-              schema: { type: string, format: uri }
+        "200":
+          description: El archivo, con su nombre en Content-Disposition
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /filtros:
     get:
       tags: [Arxius]
@@ -654,6 +674,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/FiltroGuardado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Arxius]
       summary: Guardar un filtro
@@ -676,6 +701,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FiltroGuardado" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /filtros/{filtro_id}:
     parameters:
       - { name: filtro_id, in: path, required: true, schema: { type: integer } }
@@ -685,6 +715,12 @@ paths:
       operationId: borrarFiltro
       responses:
         "204": { description: Borrado }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Lots
   /lotes:
@@ -706,6 +742,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/LoteResumen" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Lots]
       summary: Crear un lote de revisión con archivos y revisor
@@ -727,6 +768,10 @@ paths:
               schema: { $ref: "#/components/schemas/Lote" }
         "409": { $ref: "#/components/responses/Conflicto" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /lotes/{lote_id}:
     parameters:
       - $ref: "#/components/parameters/LoteId"
@@ -741,6 +786,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Lote" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /lotes/{lote_id}/anular:
     parameters:
       - $ref: "#/components/parameters/LoteId"
@@ -755,6 +804,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Lote" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /lotes/{lote_id}/archivos/{archivo_id}/decision:
     parameters:
       - $ref: "#/components/parameters/LoteId"
@@ -786,6 +840,9 @@ paths:
         "403": { $ref: "#/components/responses/SinPermiso" }
         "409": { $ref: "#/components/responses/Conflicto" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Enviaments
   /lotes/{lote_id}/envio-preparado:
@@ -802,6 +859,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EnvioPreparado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /envios:
     get:
       tags: [Enviaments]
@@ -814,17 +876,17 @@ paths:
         - $ref: "#/components/parameters/PorPagina"
       responses:
         "200":
-          description: Página de envíos
+          description: Lista de envíos (sin paginar de momento)
           content:
             application/json:
               schema:
-                type: object
-                required: [datos, total]
-                properties:
-                  datos:
-                    type: array
-                    items: { $ref: "#/components/schemas/Envio" }
-                  total: { type: integer }
+                type: array
+                items: { $ref: "#/components/schemas/Envio" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Enviaments]
       summary: Enviar archivos aprobados de un lote a uno o varios destinatarios
@@ -849,6 +911,10 @@ paths:
               schema: { $ref: "#/components/schemas/Envio" }
         "403": { $ref: "#/components/responses/SinPermiso" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /envios/{envio_id}:
     parameters:
       - { name: envio_id, in: path, required: true, schema: { type: integer } }
@@ -863,6 +929,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Envio" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Departament suggerit (vectorización, ER v1.1)
   /archivos/{archivo_id}/departamento-propuesto:
@@ -888,6 +958,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /archivos/{archivo_id}/departamento-propuesto/confirmar:
     parameters:
       - $ref: "#/components/parameters/ArchivoId"
@@ -916,6 +990,10 @@ paths:
               schema: { $ref: "#/components/schemas/PropuestaDestino" }
         "403": { $ref: "#/components/responses/SinPermiso" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /archivos/{archivo_id}/departamento-propuesto/deshacer:
     parameters:
       - $ref: "#/components/parameters/ArchivoId"
@@ -931,6 +1009,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PropuestaDestino" }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /lotes/{lote_id}/departamentos-propuestos:
     parameters:
       - $ref: "#/components/parameters/LoteId"
@@ -946,6 +1029,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/PropuestaDestino" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /vectorizacion/reprocesar:
     post:
       tags: [Departament suggerit]
@@ -967,40 +1055,14 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Tarea" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Tauler y actividad
-  /tauler:
-    get:
-      tags: [Tauler]
-      summary: KPIs del periodo, equipo y próximos envíos
-      description: Las fórmulas de cada KPI las fija Izan (I5). Todos se calculan en servidor.
-      operationId: obtenerTauler
-      parameters:
-        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
-        - { name: departamento_id, in: query, schema: { type: integer } }
-      responses:
-        "200":
-          description: Tauler
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Tauler" }
-  /tauler/personas/{usuario_id}:
-    parameters:
-      - $ref: "#/components/parameters/UsuarioId"
-    get:
-      tags: [Tauler]
-      summary: Ficha de una persona del equipo
-      operationId: obtenerFichaPersona
-      parameters:
-        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
-      responses:
-        "200":
-          description: Ficha
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/FichaPersona" }
   /actividad:
     get:
       tags: [Tauler]
@@ -1016,6 +1078,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Actividad" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Administració
   /usuarios:
@@ -1034,7 +1101,16 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/Usuario" }
+                items:
+                  anyOf:
+                    - { $ref: "#/components/schemas/Usuario" }
+                    - { $ref: "#/components/schemas/UsuarioPublico" }
+                  description: "El admin recibe la ficha completa (Usuario); el resto, solo nombre, departamento y roles (para elegir revisor)"
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Administració]
       summary: Invitar a un usuario (crea la cuenta en Supabase Auth)
@@ -1054,6 +1130,20 @@ paths:
               schema: { $ref: "#/components/schemas/Usuario" }
         "409": { $ref: "#/components/responses/Conflicto" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
+        "502":
+          description: Supabase Auth ha rechazado la invitación (el `detalle` dice por qué)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: Falta SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el .env (normal en local, sin Supabase)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /usuarios/{usuario_id}:
     parameters:
       - $ref: "#/components/parameters/UsuarioId"
@@ -1075,6 +1165,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Usuario" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /destinatarios:
     get:
       tags: [Administració]
@@ -1091,6 +1186,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Destinatario" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     post:
       tags: [Administració]
       summary: Alta de destinatario (admin)
@@ -1109,6 +1209,10 @@ paths:
               schema: { $ref: "#/components/schemas/Destinatario" }
         "409": { $ref: "#/components/responses/Conflicto" }
         "422": { $ref: "#/components/responses/Validacion" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
   /destinatarios/{destinatario_id}:
     parameters:
       - { name: destinatario_id, in: path, required: true, schema: { type: integer } }
@@ -1128,6 +1232,12 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Destinatario" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflicto" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
     delete:
       tags: [Administració]
       summary: Borrar un destinatario sin envíos (admin)
@@ -1137,66 +1247,13 @@ paths:
       responses:
         "204": { description: Borrado }
         "409": { $ref: "#/components/responses/Conflicto" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "422": { $ref: "#/components/responses/Validacion" }
+        "500": { $ref: "#/components/responses/ErrorInterno" }
 
   # ------------------------------------------------------------------ Missatgeria (B7, opcional)
-  /hilos:
-    x-opcional: "B7: solo si el CAT no usa Teams o correo (duda 8)"
-    get:
-      tags: [Missatgeria]
-      summary: Conversaciones del usuario con el número de no leídos
-      operationId: listarHilos
-      responses:
-        "200":
-          description: Lista
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: "#/components/schemas/Hilo" }
-  /hilos/{hilo_id}/mensajes:
-    x-opcional: "B7"
-    parameters:
-      - { name: hilo_id, in: path, required: true, schema: { type: integer } }
-    get:
-      tags: [Missatgeria]
-      summary: Mensajes de una conversación
-      operationId: listarMensajes
-      responses:
-        "200":
-          description: Lista
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: "#/components/schemas/Mensaje" }
-  /mensajes:
-    x-opcional: "B7"
-    post:
-      tags: [Missatgeria]
-      summary: Enviar un mensaje (nuevo hilo o respuesta)
-      operationId: enviarMensaje
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/MensajeNuevo" }
-      responses:
-        "201":
-          description: Mensaje enviado
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Mensaje" }
-  /mensajes/{mensaje_id}/leido:
-    x-opcional: "B7"
-    parameters:
-      - { name: mensaje_id, in: path, required: true, schema: { type: integer } }
-    post:
-      tags: [Missatgeria]
-      summary: Marcar como leído
-      operationId: marcarLeido
-      responses:
-        "204": { description: Marcado }
-
 components:
   securitySchemes:
     bearerAuth:
@@ -1217,6 +1274,11 @@ components:
     PorPagina: { name: por_pagina, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
 
   responses:
+    ErrorInterno:
+      description: Error inesperado del servidor (`ERROR_INTERNO`). El detalle queda en el log.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
     NoAutenticado:
       description: Falta el token o ha caducado (`NO_AUTENTICADO`)
       content:
@@ -1307,6 +1369,7 @@ components:
             - SIN_VECTORIZAR
             - DEPARTAMENTO_SIN_DECIDIR
             - PROPUESTA_YA_RESUELTA
+            - ERROR_INTERNO
             - EMAIL_REPETIDO
             - SIN_ROLES
         missatge: { type: string, description: Texto en catalán para la interfaz }
@@ -1362,7 +1425,7 @@ components:
         comarca_id: { type: integer, description: Derivada del consorciado }
     SeccionPlantilla:
       type: object
-      required: [orden, titulo, tipo]
+      required: [orden, titulo]
       properties:
         orden: { type: integer }
         titulo: { type: string, examples: [Reserves] }
@@ -1456,7 +1519,9 @@ components:
       description: Filtros de F3. Vacío = sin filtro.
       properties:
         comarcas_ids: { type: array, items: { type: integer } }
-        tipo_consorciado: { $ref: "#/components/schemas/TipoConsorciado" }
+        tipo_consorciado:
+          oneOf: [{ $ref: "#/components/schemas/TipoConsorciado" }, { type: "null" }]
+          description: null = todos
         punto_entrega_id: { type: [integer, "null"] }
       examples:
         - { comarcas_ids: [1, 2, 3], tipo_consorciado: municipio }
@@ -2001,6 +2066,14 @@ components:
               mes: { type: string, format: date }
               enviados: { type: integer }
         ultimos_informes: { type: array, items: { $ref: "#/components/schemas/InformeResumen" } }
+    UsuarioPublico:
+      type: object
+      required: [id, nombre, roles]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        departamento: { type: [string, "null"] }
+        roles: { type: array, items: { $ref: "#/components/schemas/Rol" } }
     Actividad:
       type: object
       required: [id, accion, entidad, creado_en]

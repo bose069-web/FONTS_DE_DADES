@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from .. import vectorizacion
 from ..auth import ctx
 from ..comun import ARCHIVO_SQL, archivo_json, archivo_o_404
-from ..config import config
+from ..rutas_disco import en_almacen_o_error, normalizar_carpeta
 from ..db import Ctx
 from ..errores import ErrorApi
 
@@ -35,9 +35,7 @@ def listar_carpetas(c: Ctx = Depends(ctx, scope="function")):
 
 @r.post("/carpetas", status_code=201)
 def crear_carpeta(body: CarpetaNueva, c: Ctx = Depends(ctx, scope="function")):
-    ruta = "/" + body.ruta.strip().strip("/")
-    if ".." in ruta.split("/"):
-        raise ErrorApi("VALIDACION", {"ruta": "Ruta no vàlida."})
+    ruta = normalizar_carpeta(body.ruta)
     cp = c.uno("select * from carpeta where usuario_id = %s and ruta = %s", (c.usuario_id, ruta)) or \
         c.uno("insert into carpeta (usuario_id, ruta) values (%s, %s) returning *", (c.usuario_id, ruta))
     return _carpeta_json(cp, 0)
@@ -48,7 +46,7 @@ def sincronizar(carpeta_id: int, c: Ctx = Depends(ctx, scope="function")):
     cp = c.uno("select * from carpeta where id = %s and usuario_id = %s", (carpeta_id, c.usuario_id))
     if not cp:
         raise ErrorApi("NO_ENCONTRADO")
-    base = (config().almacen_dir / cp["ruta"].lstrip("/")).resolve()
+    base = en_almacen_o_error(cp["ruta"], "carpeta_id")
     nuevos = 0
     if base.is_dir():
         for f in sorted(p for p in base.rglob("*") if p.is_file()):
