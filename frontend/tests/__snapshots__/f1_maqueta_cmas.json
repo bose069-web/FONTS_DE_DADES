@@ -1,0 +1,154 @@
+{
+ "#ajustos": {
+  "botones": [
+   "Desa els canvis",
+   "Descarta"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Carpeta d'informes",
+   "Idioma i aparença",
+   "La teva activitat",
+   "Perfil"
+  ]
+ },
+ "#envios": {
+  "botones": [
+   "Prepara l'enviament (1)"
+  ],
+  "columnas": [
+   "Enviament",
+   "Data",
+   "Lot",
+   "Fitxers",
+   "Destinataris",
+   "Estat"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Enviaments",
+   "Per enviar",
+   "Propers enviaments"
+  ]
+ },
+ "#inicio": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "<salutació>, Carles.",
+   "Activitat recent",
+   "Les teves últimes decisions",
+   "Missatgeria",
+   "Pendent de la teva revisió"
+  ]
+ },
+ "#lote/1": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Fitxers del lot",
+   "Progrés",
+   "Seguiment"
+  ]
+ },
+ "#lotes": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#missatges": {
+  "botones": [
+   "Envia"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#revisio": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#tauler": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots4",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Activitat de l'equip",
+   "Equip d'Explotació",
+   "Informes enviats per mes, 2026",
+   "Núria Valls",
+   "Propers enviaments",
+   "Últims informes"
+  ]
+ }
+}

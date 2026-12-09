@@ -1,0 +1,307 @@
+{
+ "analitica": [
+  "id bigint not null",
+  "punto_id bigint not null",
+  "parametro_id smallint not null",
+  "fecha timestamp with time zone not null",
+  "valor numeric not null",
+  "cumple boolean",
+  "laboratorio text"
+ ],
+ "archivo": [
+  "id bigint not null",
+  "carpeta_id bigint not null",
+  "nombre_archivo text not null",
+  "ruta text not null",
+  "hash text",
+  "mime text",
+  "tamano_bytes bigint",
+  "periodo date",
+  "tipo text",
+  "departamento_id smallint",
+  "comarca_id smallint",
+  "origen USER-DEFINED not null",
+  "estado_clasificacion USER-DEFINED not null",
+  "ocr_json jsonb",
+  "ocr_confianza numeric",
+  "requiere_revision boolean not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "auditoria": [
+  "id bigint not null",
+  "actor_id uuid",
+  "entidad text not null",
+  "entidad_id text",
+  "accion text not null",
+  "datos jsonb",
+  "creado_en timestamp with time zone not null"
+ ],
+ "cambio": [
+  "id bigint not null",
+  "informe_id bigint not null",
+  "version_origen_id bigint not null",
+  "version_resultado_id bigint",
+  "usuario_id uuid not null",
+  "peticion text not null",
+  "tipo USER-DEFINED not null",
+  "estado USER-DEFINED not null",
+  "creado_en timestamp with time zone not null",
+  "resuelto_en timestamp with time zone",
+  "parametros_propuestos jsonb",
+  "interpretacion jsonb not null"
+ ],
+ "carpeta": [
+  "id bigint not null",
+  "usuario_id uuid not null",
+  "ruta text not null",
+  "ultima_sync timestamp with time zone",
+  "activa boolean not null"
+ ],
+ "comarca": [
+  "id smallint not null",
+  "codigo text",
+  "nombre text not null"
+ ],
+ "consorciado": [
+  "id bigint not null",
+  "comarca_id smallint not null",
+  "nombre text not null",
+  "tipo USER-DEFINED not null",
+  "poblacion integer",
+  "dotacion_m3_anio numeric",
+  "fecha_alta date",
+  "activo boolean not null"
+ ],
+ "consumo_energia": [
+  "periodo date not null",
+  "instalacion_id smallint not null",
+  "kwh numeric not null"
+ ],
+ "departamento": [
+  "id smallint not null",
+  "codigo text not null",
+  "nombre text not null"
+ ],
+ "departamento_perfil": [
+  "departamento_id smallint not null",
+  "embedding USER-DEFINED not null",
+  "modelo_embedding text not null",
+  "n_muestras integer not null",
+  "actualizado_en timestamp with time zone not null"
+ ],
+ "destinatario": [
+  "id bigint not null",
+  "nombre text not null",
+  "tipo USER-DEFINED not null",
+  "email USER-DEFINED not null",
+  "activo boolean not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "envio": [
+  "id bigint not null",
+  "lote_id bigint not null",
+  "destinatario_id bigint not null",
+  "fecha timestamp with time zone not null",
+  "estado USER-DEFINED not null",
+  "canal text not null",
+  "creado_por uuid",
+  "codigo text",
+  "enviado_en timestamp with time zone",
+  "error text"
+ ],
+ "envio_archivo": [
+  "envio_id bigint not null",
+  "archivo_id bigint not null",
+  "lote_id bigint not null"
+ ],
+ "exportacion": [
+  "archivo_id bigint not null",
+  "version_id bigint not null",
+  "formato USER-DEFINED not null",
+  "version_git text",
+  "creado_por uuid",
+  "creado_en timestamp with time zone not null"
+ ],
+ "facturacion": [
+  "periodo date not null",
+  "consorciado_id bigint not null",
+  "m3_facturados numeric not null",
+  "tarifa_eur_m3 numeric not null",
+  "importe_eur numeric"
+ ],
+ "filtro_guardado": [
+  "id bigint not null",
+  "usuario_id uuid not null",
+  "plantilla_id smallint",
+  "nombre text not null",
+  "criterios jsonb not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "fragmento": [
+  "archivo_id bigint not null",
+  "orden smallint not null",
+  "tipo USER-DEFINED not null",
+  "texto text not null",
+  "embedding USER-DEFINED not null",
+  "modelo_embedding text not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "incluye": [
+  "lote_id bigint not null",
+  "archivo_id bigint not null",
+  "decision USER-DEFINED not null",
+  "comentario text",
+  "decidido_por uuid",
+  "decidido_en timestamp with time zone"
+ ],
+ "informe": [
+  "id bigint not null",
+  "plantilla_id smallint not null",
+  "autor_id uuid not null",
+  "periodo_inicio date not null",
+  "periodo_fin date not null",
+  "estado USER-DEFINED not null",
+  "creado_en timestamp with time zone not null",
+  "actualizado_en timestamp with time zone not null"
+ ],
+ "instalacion": [
+  "id smallint not null",
+  "nombre text not null",
+  "tipo USER-DEFINED not null",
+  "comarca_id smallint"
+ ],
+ "lote_revision": [
+  "id bigint not null",
+  "codigo text not null",
+  "redactor_id uuid not null",
+  "revisor_id uuid not null",
+  "estado USER-DEFINED not null",
+  "creado_en timestamp with time zone not null",
+  "cerrado_en timestamp with time zone",
+  "mensaje text",
+  "fecha_limite date"
+ ],
+ "mensaje": [
+  "id bigint not null",
+  "remitente_id uuid not null",
+  "informe_id bigint",
+  "lote_id bigint",
+  "asunto text",
+  "cuerpo text not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "mensaje_receptor": [
+  "mensaje_id bigint not null",
+  "usuario_id uuid not null",
+  "leido_en timestamp with time zone"
+ ],
+ "parametro_calidad": [
+  "id smallint not null",
+  "nombre text not null",
+  "unidad text",
+  "limite_legal numeric",
+  "limite_min numeric",
+  "referencia text"
+ ],
+ "plantilla_destinatario": [
+  "plantilla_id smallint not null",
+  "destinatario_id bigint not null"
+ ],
+ "plantilla_informe": [
+  "id smallint not null",
+  "departamento_id smallint not null",
+  "codigo text not null",
+  "nombre text not null",
+  "periodicidad text not null",
+  "secciones jsonb not null",
+  "activa boolean not null"
+ ],
+ "propuesta_destino": [
+  "id bigint not null",
+  "archivo_id bigint not null",
+  "departamento_propuesto_id smallint",
+  "puntuacion numeric not null",
+  "estado USER-DEFINED not null",
+  "departamento_final_id smallint",
+  "confirmado_por uuid",
+  "confirmado_en timestamp with time zone",
+  "detalle jsonb not null",
+  "creado_en timestamp with time zone not null"
+ ],
+ "proyecto_inversion": [
+  "id bigint not null",
+  "comarca_id smallint not null",
+  "nombre text not null",
+  "presupuesto_eur numeric",
+  "ejecutado_eur numeric",
+  "avance_pct numeric",
+  "estado text"
+ ],
+ "punto_entrega": [
+  "id bigint not null",
+  "consorciado_id bigint not null",
+  "nombre text not null",
+  "deposito text",
+  "lat numeric",
+  "lon numeric",
+  "activo boolean not null"
+ ],
+ "suministro": [
+  "punto_id bigint not null",
+  "periodo date not null",
+  "volumen_m3 numeric not null",
+  "caudal_medio_m3s numeric"
+ ],
+ "usuario": [
+  "id uuid not null",
+  "departamento_id smallint",
+  "nombre text not null",
+  "email USER-DEFINED not null",
+  "idioma USER-DEFINED not null",
+  "tema USER-DEFINED not null",
+  "preferencias jsonb not null",
+  "ruta_archivador text",
+  "activo boolean not null",
+  "creado_en timestamp with time zone not null",
+  "actualizado_en timestamp with time zone not null"
+ ],
+ "usuario_rol": [
+  "usuario_id uuid not null",
+  "rol USER-DEFINED not null"
+ ],
+ "v_archivos_pendientes": [
+  "id bigint",
+  "nombre_archivo text",
+  "periodo date",
+  "estado_clasificacion USER-DEFINED",
+  "requiere_revision boolean"
+ ],
+ "v_consumo_periodo": [
+  "periodo date",
+  "comarca text",
+  "consorciado text",
+  "tipo USER-DEFINED",
+  "volumen_m3 numeric"
+ ],
+ "v_cumplimiento_calidad": [
+  "periodo date",
+  "parametro text",
+  "analiticas bigint",
+  "cumplen bigint",
+  "pct_cumplimiento numeric"
+ ],
+ "version_informe": [
+  "id bigint not null",
+  "informe_id bigint not null",
+  "numero integer not null",
+  "filtros jsonb not null",
+  "agrupacion text",
+  "tabla jsonb not null",
+  "resumen text",
+  "resumen_generado_por text",
+  "creado_por uuid",
+  "creado_en timestamp with time zone not null",
+  "parametros jsonb not null",
+  "resumen_referencias jsonb not null"
+ ]
+}

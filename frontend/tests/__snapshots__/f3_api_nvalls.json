@@ -1,0 +1,193 @@
+{
+ "#ajustos": {
+  "botones": [
+   "Desa els canvis",
+   "Descarta"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Carpeta d'informes",
+   "Idioma i aparença",
+   "La teva activitat",
+   "Perfil"
+  ]
+ },
+ "#archivos": {
+  "botones": [
+   "Desa el filtre",
+   "Sincronitza"
+  ],
+  "columnas": [
+   "Selecciona",
+   "Fitxer↕",
+   "Sector↕",
+   "Zona↕",
+   "Data↓",
+   "Estat↕"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Fitxers"
+  ]
+ },
+ "#envios": {
+  "botones": [],
+  "columnas": [
+   "Enviament",
+   "Data",
+   "Lot",
+   "Fitxers",
+   "Destinataris",
+   "Estat"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Enviaments",
+   "Per enviar",
+   "Propers enviaments"
+  ]
+ },
+ "#inicio": {
+  "botones": [],
+  "columnas": [
+   "Informe",
+   "Període",
+   "Versió",
+   "Estat",
+   "Actualització"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "<salutació>, Núria.",
+   "Activitat recent",
+   "Els meus informes als lots",
+   "Informes en curs",
+   "Missatgeria"
+  ]
+ },
+ "#lote/1": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Fitxers del lot",
+   "Progrés",
+   "Seguiment"
+  ]
+ },
+ "#lotes": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#missatges": {
+  "botones": [
+   "Envia"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria1",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#nou": {
+  "botones": [
+   "Fet",
+   "Genera l'informe"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Configura l'informe",
+   "Filtres",
+   "Fitxer de dades",
+   "Plantilla i període",
+   "Què vols veure"
+  ]
+ },
+ "#tauler": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria2",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Activitat de l'equip",
+   "Equip d'Explotació",
+   "Informes enviats per mes, 2026",
+   "Núria Valls",
+   "Propers enviaments",
+   "Últims informes"
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "botones": [],
+ "columnas": [
+  "Informe",
+  "Periodo",
+  "Versión",
+  "Estado",
+  "Actualización"
+ ],
+ "nav": [
+  "Inicio",
+  "Panel",
+  "1Archivos",
+  "2Envíos",
+  "3Lotes2",
+  "Mensajería1",
+  "Ajustes"
+ ],
+ "titulos": [
+  "<salutació>, Núria.",
+  "Actividad reciente",
+  "Informes en curso",
+  "Mensajería",
+  "Mis informes en los lotes"
+ ]
+}

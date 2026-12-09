@@ -4,6 +4,7 @@ Necesita un Postgres 15+ con pgvector en localhost (usuario postgres/postgres).
 Cada test arranca con una base limpia copiada de una plantilla.
 """
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -49,9 +50,21 @@ def plantilla_bd():
         c.execute("create database fdd_tpl")
     url = ADMIN_URL.rsplit("/", 1)[0] + "/fdd_tpl"
     for f in ARCHIVOS_SQL:
+        cargar_sql(url, f)
+    yield
+
+
+def cargar_sql(url: str, f: Path):
+    """Ejecuta un .sql con psql; si no hay psql (Windows con Postgres en Docker), con psycopg."""
+    if shutil.which("psql"):
         r = subprocess.run(["psql", url, "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr}"
-    yield
+        return
+    with psycopg.connect(url, autocommit=True) as c:
+        try:
+            c.execute(f.read_text(encoding="utf-8"))
+        except psycopg.Error as e:
+            raise AssertionError(f"{f.name}: {e}") from e
 
 
 @pytest.fixture(autouse=True)

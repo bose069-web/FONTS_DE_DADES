@@ -1,0 +1,5 @@
+# Tests de regressió del frontend (a més de backend/requirements.txt, que porta pytest, httpx i psycopg)
+playwright>=1.45
+pytest>=8
+httpx>=0.27
+psycopg[binary]>=3.2

@@ -1,0 +1,31 @@
+{
+ "totales": [
+  {
+   "consorciados": 12,
+   "cuota_pct": 100,
+   "volumen_m3": 2539016.4
+  },
+  {
+   "consorciados": 9,
+   "cuota_pct": 100,
+   "volumen_m3": 1726128.06
+  },
+  {
+   "consorciados": 9,
+   "cuota_pct": 100,
+   "volumen_m3": 1726128.06
+  },
+  {
+   "consorciados": 12,
+   "cuota_pct": 100,
+   "volumen_m3": 2539016.4
+  }
+ ],
+ "version_actual": 4,
+ "versiones": [
+  4,
+  3,
+  2,
+  1
+ ]
+}

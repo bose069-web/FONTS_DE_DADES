@@ -1,0 +1,84 @@
+{
+ "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+ "hojas": {
+  "Resum": [
+   [
+    "Durant el mes d'octubre de 2026 s'han subministrat 2.539.016,40 m³ a 12 consorciats. Tarragonès és la comarca amb més volum: 1.275.634,96 m³ (50,2 % del total)."
+   ]
+  ],
+  "Taula": [
+   [
+    "Subministrament, octubre 2026",
+    null,
+    null,
+    null
+   ],
+   [
+    "Versió 1",
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "Volum (m³)",
+    "Consorciats",
+    "Quota (%)"
+   ],
+   [
+    "Tarragonès",
+    1275634.96,
+    4,
+    50.2
+   ],
+   [
+    "Baix Camp",
+    901964.34,
+    3,
+    35.5
+   ],
+   [
+    "Baix Penedès",
+    160585.89,
+    1,
+    6.3
+   ],
+   [
+    "Alt Camp",
+    121224.84,
+    1,
+    4.8
+   ],
+   [
+    "Baix Ebre",
+    34245.33,
+    1,
+    1.3
+   ],
+   [
+    "Conca de Barberà",
+    32697.45,
+    1,
+    1.3
+   ],
+   [
+    "Priorat",
+    12663.59,
+    1,
+    0.5
+   ],
+   [
+    "Total",
+    2539016.4,
+    12,
+    100
+   ]
+  ]
+ }
+}

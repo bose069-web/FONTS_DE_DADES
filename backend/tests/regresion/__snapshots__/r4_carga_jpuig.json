@@ -1,0 +1,50 @@
+{
+ "cuantos": {
+  "archivos": 0,
+  "envios": 0,
+  "lotes": 0
+ },
+ "departamentos": [
+  "Direcció",
+  "Econòmic",
+  "Energia",
+  "Explotació",
+  "Obres",
+  "Qualitat",
+  "Sistemes"
+ ],
+ "destinatarios": [
+  "Agència Catalana de l'Aigua (aca)",
+  "Agència de Salut Pública (sanidad)",
+  "Assemblea (asamblea)",
+  "Consorciats (consorciado)",
+  "Direcció del CAT (direccion)",
+  "Junta General (junta)"
+ ],
+ "plantillas": [
+  "consum-energia · Consum d'energia",
+  "facturacio · Facturació",
+  "sequera · Informe de sequera",
+  "inversions · Inversions",
+  "memoria-anual · Memòria anual",
+  "qualitat-aigua · Qualitat de l'aigua",
+  "subministrament · Subministrament mensual"
+ ],
+ "usuarios": [
+  "Anna Roig ['redactor']",
+  "Carles Mas ['revisor']",
+  "Jordi Puig ['redactor', 'revisor']",
+  "Laia Soler ['admin']",
+  "Núria Valls ['redactor']"
+ ],
+ "yo": {
+  "departamento_id": 2,
+  "email": "jpuig@cat.example",
+  "id": "00000000-0000-4000-8000-000000000004",
+  "nombre": "Jordi Puig",
+  "roles": [
+   "redactor",
+   "revisor"
+  ]
+ }
+}

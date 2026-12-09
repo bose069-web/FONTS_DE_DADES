@@ -1,0 +1,212 @@
+{
+ "#admin": {
+  "botones": [],
+  "columnas": [
+   "Persona",
+   "Estat",
+   "Rol",
+   "Departament",
+   "Últim accés"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Usuaris"
+  ]
+ },
+ "#ajustos": {
+  "botones": [
+   "Desa els canvis",
+   "Descarta"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Carpeta d'informes",
+   "Idioma i aparença",
+   "La teva activitat",
+   "Perfil"
+  ]
+ },
+ "#archivos": {
+  "botones": [
+   "Desa el filtre",
+   "Sincronitza"
+  ],
+  "columnas": [
+   "Selecciona",
+   "Fitxer↕",
+   "Sector↕",
+   "Zona↕",
+   "Data↓",
+   "Estat↕"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Fitxers"
+  ]
+ },
+ "#destinatarios": {
+  "botones": [
+   "Afegeix"
+  ],
+  "columnas": [
+   "Nom",
+   "Tipus",
+   "Correu",
+   "Enviaments"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Afegeix destinatari",
+   "Destinataris"
+  ]
+ },
+ "#envios": {
+  "botones": [
+   "Prepara l'enviament (1)"
+  ],
+  "columnas": [
+   "Enviament",
+   "Data",
+   "Lot",
+   "Fitxers",
+   "Destinataris",
+   "Estat"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Enviaments",
+   "Per enviar",
+   "Propers enviaments"
+  ]
+ },
+ "#inicio": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "<salutació>, Laia.",
+   "Administració",
+   "Fonts de dades",
+   "Missatgeria"
+  ]
+ },
+ "#lotes": {
+  "botones": [],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#missatges": {
+  "botones": [
+   "Envia"
+  ],
+  "columnas": [],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": []
+ },
+ "#usuarios": {
+  "botones": [],
+  "columnas": [
+   "Persona",
+   "Estat",
+   "Rol",
+   "Departament",
+   "Últim accés"
+  ],
+  "nav": [
+   "Inici",
+   "Tauler",
+   "1Arxius",
+   "2Enviaments",
+   "3Lots",
+   "Missatgeria",
+   "Usuaris i plantilles",
+   "Destinataris",
+   "Ajustos"
+  ],
+  "titulos": [
+   "Usuaris"
+  ]
+ }
+}

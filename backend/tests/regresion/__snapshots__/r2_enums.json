@@ -1,0 +1,94 @@
+{
+ "decision_archivo": [
+  "pendiente",
+  "aprobado",
+  "retornado"
+ ],
+ "estado_cambio": [
+  "propuesto",
+  "confirmado",
+  "descartado"
+ ],
+ "estado_clasificacion": [
+  "pendiente",
+  "clasificado",
+  "sin_clasificar",
+  "revisar"
+ ],
+ "estado_envio": [
+  "preparado",
+  "enviado",
+  "fallido",
+  "cancelado"
+ ],
+ "estado_informe": [
+  "borrador",
+  "generado",
+  "en_revision",
+  "aprobado",
+  "retornado",
+  "enviado"
+ ],
+ "estado_lote": [
+  "abierto",
+  "en_revision",
+  "cerrado",
+  "anulado"
+ ],
+ "estado_propuesta": [
+  "propuesto",
+  "confirmado",
+  "corregido"
+ ],
+ "formato_export": [
+  "pdf",
+  "xlsx",
+  "docx"
+ ],
+ "idioma": [
+  "ca",
+  "es"
+ ],
+ "origen_archivo": [
+  "app",
+  "externo"
+ ],
+ "rol_usuario": [
+  "redactor",
+  "revisor",
+  "admin"
+ ],
+ "tema_ui": [
+  "claro",
+  "oscuro",
+  "sistema"
+ ],
+ "tipo_cambio": [
+  "filtro",
+  "agrupacion",
+  "texto"
+ ],
+ "tipo_consorciado": [
+  "municipio",
+  "industria"
+ ],
+ "tipo_destinatario": [
+  "direccion",
+  "junta",
+  "asamblea",
+  "sanidad",
+  "aca",
+  "consorciado",
+  "otro"
+ ],
+ "tipo_fragmento": [
+  "resumen",
+  "tabla",
+  "texto"
+ ],
+ "tipo_instalacion": [
+  "etap",
+  "bombeo",
+  "deposito"
+ ]
+}
