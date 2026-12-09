@@ -1,6 +1,6 @@
 # Tests de regressió · Font de Dades
 
-Richard Enrich · 09/12/2026 · Branca `richard/tests-regressio` (front/back + `izan/integracion-supabase`)
+Richard Enrich · 09/12/2026 (actualitzat amb el punt 3) · Branca `richard/tests-regressio` (front/back + `izan/integracion-supabase`)
 
 Serveixen per saber, abans de fusionar res, si un canvi trenca alguna cosa que ja funcionava:
 al backend, al frontend o entre els dos.
@@ -32,9 +32,9 @@ i al commit es veu el diff dels `.json` de `__snapshots__/`: així tothom veu qu
 | Part | Tests | Temps |
 |---|---|---|
 | Backend: tests de Bouba i Izan | 53 passed | |
-| Backend: regressió nova | 115 passed | |
-| **Backend total** | **168 passed** | ~70 s |
-| **Frontend** (Playwright) | **37 passed** | ~65 s |
+| Backend: regressió nova | 121 passed | |
+| **Backend total** | **174 passed** | ~60 s |
+| **Frontend** (Playwright) | **39 passed** | ~65 s |
 
 ## Backend · `backend/tests/regresion/`
 
@@ -45,6 +45,7 @@ i al commit es veu el diff dels `.json` de `__snapshots__/`: així tothom veu qu
 | `test_r3_cifras.py` | Xifres de referència de 8 informes (octubre per comarca, tipus, punt, només municipis/indústries, una comarca, any 2025 per mes, trimestre comparat), el que entén de 9 peticions («Treu les indústries», «Agrupa per mes»…), cadena de canvis i recuperar la v1, i el contingut de l'Excel i el Word. |
 | `test_r4_flujo_frontend.py` | El recorregut tal com el fa `api.js`, amb el token de `servidor_dev.py`: càrrega inicial de cada usuari, informe → PDF/Excel/Word → lot → aprova i retorna → el retornat va a un lot nou → departament proposat → enviament → bloqueig. Comprova que cada resposta porta els camps que llegeix `api.js` i que la vectorització no falla en silenci. |
 | `test_r5_permisos.py` | Matriu de 17 accions × 5 usuaris amb el codi HTTP esperat (85 casos). |
+| `test_r6_lote_cerrado_y_admin.py` | Punt 3: amb el lot tancat, canviar la decisió d'un arxiu enviat respon `DECISION_BLOQUEADA` i no canvia res a la BD; un arxiu no enviat d'un lot tancat respon «El lot ja no està en revisió»; l'admin pot anul·lar un lot sense decisions d'una altra persona (i queda a l'auditoria), però no si té decisions; ni el revisor ni una altra redactora poden. |
 
 ## Frontend · `frontend/tests/` (Playwright)
 
@@ -52,7 +53,7 @@ i al commit es veu el diff dels `.json` de `__snapshots__/`: així tothom veu qu
 |---|---|
 | `test_f1_maqueta.py` | Maqueta sola (doble clic a `index.html`): accés bo i dolent, tots els perfils per totes les pantalles sense errors de JavaScript, estructura de cada pantalla (títols, columnes, botons, menú), castellà, canvi d'idioma, sortir, la sessió es manté en recarregar. |
 | `test_f2_disseny.py` | Cap pantalla surt per la dreta (1440, 1280 i mòbil 390); Accés i Missatgeria sense scroll; barra lateral de dalt a baix; Nou informe (disseny A del 04/12): botons del mateix ample, camps de 40 px, passos en dues columnes i, en mòbil, una columna i botons de 44 px. |
-| `test_f3_api.py` | Maqueta connectada a `servidor_dev.py` amb una BD neta a cada test: accés i usuari inexistent, totes les pantalles amb dades de l'API, Carles aprova i retorna (amb comentari obligatori), Núria torna a revisar un retornat en un lot nou, enviament amb departament proposat, Laia dona d'alta i de baixa un destinatari, sessió caducada torna a l'accés. |
+| `test_f3_api.py` | Maqueta connectada a `servidor_dev.py` amb una BD neta a cada test: accés i usuari inexistent, totes les pantalles amb dades de l'API, Carles aprova i retorna (amb comentari obligatori), Núria torna a revisar un retornat en un lot nou, enviament amb departament proposat, Laia dona d'alta i de baixa un destinatari, sessió caducada torna a l'accés. Punt 3: en un lot tancat, els enviats surten amb el cadenat i sense botons; si el revisor té la pantalla vella i intenta retornar un arxiu ja enviat, veu «L'arxiu ja s'ha enviat: la decisió no es pot canviar.» |
 
 El navegador és el Chromium de Playwright; si no hi és, Chrome o Edge (Windows sempre té Edge).
 
@@ -66,13 +67,17 @@ El navegador és el Chromium de Playwright; si no hi és, Chrome o Edge (Windows
 2. **`frontend/config.js` a `front/back` té `AUTH: "supabase"`.** Amb `servidor_dev.py` en local, l'accés va a
    Supabase en lloc de fer servir `/v1/dev/token`, al contrari del que diu aquest README. Els tests ho eviten
    substituint `config.js`, però caldria decidir quin valor va al repositori.
-3. **Per confirmar amb Bouba** (els tests guarden com funciona avui):
-   - L'admin (Laia) pot anul·lar el lot d'una altra persona.
-   - Quan un lot ja està tot decidit i enviat, canviar una decisió respon `VALIDACION` («El lot ja no està en revisió»)
-     i no `DECISION_BLOQUEADA`. Bloqueja igual, però el missatge és el genèric.
-   - Convidar un usuari sense Supabase respon 503.
+3. **Punt 3, resolt amb el contracte (`openapi.yaml`):**
+   - **`DECISION_BLOQUEADA` amb el lot tancat: era un error i està arreglat.** El contracte diu que un arxiu enviat
+     no canvia de decisió (`DECISION_BLOQUEADA`), però si el lot ja estava tancat la API responia el genèric
+     `VALIDACION` («Revisa les dades del formulari»). A `backend/app/rutas/lotes.py` ara es mira primer si l'arxiu
+     està enviat. Ho proven `test_r6_…` (backend) i `test_revisor_con_la_pantalla_vieja_…` (pantalla): tots dos fallen sense l'arreglament.
+   - **L'admin pot anul·lar el lot d'una altra persona: és correcte.** El contracte diu «redactor del lot o admin».
+     Ara hi ha tests que ho fixen (i que no pot si el lot ja té decisions).
+   - Convidar un usuari sense Supabase respon 503: és el que fa el codi quan falta `SUPABASE_SERVICE_ROLE_KEY`.
 
-## Petit canvi fora de les carpetes de tests
+## Canvis fora de les carpetes de tests
 
-`backend/tests/conftest.py`: si no hi ha `psql` (Windows amb Postgres a Docker), carrega l'SQL amb psycopg.
-Abans, a Windows, els tests del backend no es podien executar sense instal·lar psql.
+- `backend/app/rutas/lotes.py`: l'arreglament de `DECISION_BLOQUEADA` del punt 3 (2 línies canviades d'ordre).
+- `backend/tests/conftest.py`: si no hi ha `psql` (Windows amb Postgres a Docker), carrega l'SQL amb psycopg.
+  Abans, a Windows, els tests del backend no es podien executar sense instal·lar psql.

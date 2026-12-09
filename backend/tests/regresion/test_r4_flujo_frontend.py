@@ -176,8 +176,8 @@ def test_recorrido_completo(cliente, caplog, sql):
             _campos("/envios[].destinatarios[]", x)
     bloqueo = carles("PUT", f"/lotes/{lote['id']}/archivos/{ids[0]}/decision",
                      {"decision": "retornado", "comentario": "Massa tard"}, ok=False)
-    # Con todo decidido el lote se cierra: hoy responde VALIDACION («El lot ja no està en revisió»), no DECISION_BLOQUEADA
-    assert bloqueo.status_code == 409, bloqueo.text
+    # Con todo decidido y enviado el lote se cierra; aun así, el candado es DECISION_BLOQUEADA (ver R6)
+    assert bloqueo.status_code == 409 and bloqueo.json()["codigo"] == "DECISION_BLOQUEADA", bloqueo.text
     deshacer = nuria("POST", f"/archivos/{ids[0]}/departamento-propuesto/deshacer", ok=False)
     assert deshacer.status_code == 409 and deshacer.json()["codigo"] == "PROPUESTA_YA_RESUELTA"
 

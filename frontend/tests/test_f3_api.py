@@ -172,3 +172,58 @@ def test_sesion_caducada_vuelve_al_acceso(conectada):
     conectada.reload()
     conectada.wait_for_selector("#lg")
     conectada.errores[:] = [e for e in conectada.errores if "401" not in e]
+
+
+# ---- Punto 3 del Slack del 09/12: lote cerrado y candado de los enviados --------------------------
+
+def _cerrar_lote(srv, lote, ids):
+    """Carles aprueba PDF y Excel y retorna el Word; Núria envía los aprobados → el lote queda cerrado."""
+    cm, nv = srv.api("cmas"), srv.api("nvalls")
+    for a in ids[:2]:
+        cm.put(f"/lotes/{lote['id']}/archivos/{a}/decision", json={"decision": "aprobado"}).raise_for_status()
+    cm.put(f"/lotes/{lote['id']}/archivos/{ids[2]}/decision",
+           json={"decision": "retornado", "comentario": "Falta la comarca"}).raise_for_status()
+    dep = nv.get("/departamentos").json()[0]["id"]
+    for a in ids[:2]:
+        nv.post(f"/archivos/{a}/departamento-propuesto/confirmar", json={"departamento_id": dep}).raise_for_status()
+    dest = nv.get("/destinatarios").json()[0]["id"]
+    nv.post("/envios", json={"lote_id": lote["id"], "archivos_ids": ids[:2], "destinatarios_ids": [dest]}).raise_for_status()
+    assert nv.get(f"/lotes/{lote['id']}").json()["estado"] == "cerrado"
+
+
+def _toast(p) -> str:
+    p.wait_for_selector("#toast.on")
+    return p.locator("#toast").inner_text()
+
+
+def test_lote_cerrado_los_enviados_salen_bloqueados(conectada):
+    srv = conectada.servidor
+    lote, ids = _lote_de_nuria(srv)
+    _cerrar_lote(srv, lote, ids)
+    entrar_api(conectada, "cmas")
+    conectada.ir(f"#lote/{lote['id']}")
+    for a in ids[:2]:
+        fila = conectada.locator(".ritem", has=conectada.locator(f"[data-ver='{a}']"))
+        assert fila.locator(".lock").count() >= 1, "Un archivo enviado tiene que salir con el candado"
+        assert fila.locator("[data-ap], [data-rt]").count() == 0, "Un archivo enviado no se puede aprobar ni retornar"
+
+
+def test_revisor_con_la_pantalla_vieja_ve_que_ya_se_ha_enviado(conectada):
+    """Carles tiene el lote abierto; mientras, Núria lo envía. Si Carles intenta retornar un archivo ya enviado,
+    la pantalla le dice que ya se ha enviado (DECISION_BLOQUEADA), no un «Revisa les dades del formulari» genérico."""
+    srv = conectada.servidor
+    lote, ids = _lote_de_nuria(srv)
+    entrar_api(conectada, "cmas")
+    conectada.ir(f"#lote/{lote['id']}")
+    conectada.locator(f"[data-ap='{ids[0]}']").wait_for()
+    _cerrar_lote(srv, lote, ids)          # la pantalla de Carles aún no lo sabe
+
+    conectada.locator(f"[data-rt='{ids[0]}']").click()
+    conectada.fill("#dlg #cm", "M'he equivocat")
+    conectada.locator("#dlg #ok").click()
+    _espera_api(conectada)
+    assert "L'arxiu ja s'ha enviat: la decisió no es pot canviar." in _toast(conectada)
+    assert "ko" in conectada.locator("#toast").get_attribute("class")
+    item = next(it for it in srv.api("cmas").get(f"/lotes/{lote['id']}").json()["items"] if it["archivo"]["id"] == ids[0])
+    assert item["decision"] == "aprobado" and item["comentario"] is None
+    conectada.errores[:] = [e for e in conectada.errores if "409" not in e]  # el 409 de la API es el esperado

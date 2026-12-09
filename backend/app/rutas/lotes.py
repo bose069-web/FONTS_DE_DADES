@@ -179,13 +179,14 @@ def decidir_archivo(lote_id: int, archivo_id: int, body: DecisionNueva, c: Ctx =
     l = _lote_row(c, lote_id)
     if str(l["revisor_id"]) != c.usuario_id:
         raise ErrorApi("SIN_PERMISO")
-    if l["estado"] not in ("abierto", "en_revision"):
-        raise ErrorApi("VALIDACION", detalle="El lot ja no està en revisió.", status=409)
     item = next((i for i in _items(c, lote_id) if i["archivo_id"] == archivo_id), None)
     if not item:
         raise ErrorApi("NO_ENCONTRADO")
+    # Primero el candado del archivo enviado (contrato: DECISION_BLOQUEADA), también con el lote ya cerrado
     if item["enviado"]:
         raise ErrorApi("DECISION_BLOQUEADA")
+    if l["estado"] not in ("abierto", "en_revision"):
+        raise ErrorApi("VALIDACION", detalle="El lot ja no està en revisió.", status=409)
     comentario = (body.comentario or "").strip() or None
     if body.decision == "retornado" and not comentario:
         raise ErrorApi("COMENTARIO_OBLIGATORIO", {"comentario": "Escriu un comentari per poder retornar l'arxiu."})
