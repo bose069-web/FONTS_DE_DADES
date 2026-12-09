@@ -98,11 +98,12 @@ bash tests-regressio.sh            # Linux/macOS · o: backend | frontend
 .\tests-regressio.ps1              # Windows      · o: -Que backend | -Que frontend
 ```
 
-Resultat el 09/12: **backend 168 passed** (53 de Bouba/Izan + 115 de regressió) · **frontend 37 passed**.
+Resultat el 09/12: **backend 174 passed** (53 de Bouba/Izan + 121 de regressió) · **frontend 39 passed**.
 Detall de què prova cada fitxer: [`docs/tests-regressio.md`](docs/tests-regressio.md).
 
 - `backend/tests/regresion/`: contracte API ↔ `openapi.yaml` ↔ `api.js`, esquema de la BD, xifres de referència
-  dels informes i exportacions, el recorregut complet com el fa el frontend i la matriu de permisos per rol.
+  dels informes i exportacions, el recorregut complet com el fa el frontend, la matriu de permisos per rol
+  i el lot tancat (`DECISION_BLOQUEADA`) i l'anul·lació per l'admin.
 - `frontend/tests/`: Playwright amb la maqueta sola (file://), el disseny (scroll, barra lateral, Nou informe)
   i la maqueta connectada a `servidor_dev.py` amb una BD de tests.
 - Si un canvi és volgut, s'actualitzen els snapshots (`ACTUALIZAR_SNAPSHOTS=1` o `-Actualitza`) i es revisa el diff dels `.json`.

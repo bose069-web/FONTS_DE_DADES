@@ -1,7 +1,7 @@
 {
  "cambiar_decision_tras_enviar": {
-  "codigo": "VALIDACION",
-  "detalle": "El lot ja no està en revisió.",
+  "codigo": "DECISION_BLOQUEADA",
+  "detalle": null,
   "http": 409
  },
  "departamento_final": [
