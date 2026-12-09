@@ -13,7 +13,7 @@ QUE="${1:-tot}"
 PY="${PYTHON:-python3}"
 
 if [[ "$QUE" == "tot" || "$QUE" == "frontend" ]]; then
-  "$PY" -c "import playwright" 2>/dev/null || "$PY" -m pip install -q -r frontend/tests/requirements.txt
+  "$PY" -c "import playwright, selenium" 2>/dev/null || "$PY" -m pip install -q -r frontend/tests/requirements.txt
   "$PY" -m playwright install chromium >/dev/null 2>&1 || echo "· Sense Chromium de Playwright: es farà servir Chrome o Edge"
 fi
 

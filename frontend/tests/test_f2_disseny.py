@@ -8,7 +8,7 @@
 """
 import pytest
 
-from conftest import LOGINS, MAQUETA, PANTALLAS, entrar_maqueta
+from comun_front import LOGINS, MAQUETA, PANTALLAS, entrar_maqueta
 
 TAMANOS = {"escritorio": (1440, 900), "portatil": (1280, 720), "movil": (390, 844)}
 

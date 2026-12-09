@@ -2,7 +2,7 @@
 y la estructura de cada pantalla (títulos, columnas, botones, menú) no cambia sin querer."""
 import pytest
 
-from conftest import LOGINS, MAQUETA, PANTALLAS, comprobar, entrar_maqueta
+from comun_front import LOGINS, MAQUETA, PANTALLAS, comprobar, entrar_maqueta
 
 
 def test_acceso_incorrecto(pagina):
@@ -69,7 +69,7 @@ def test_salir(pagina):
 def test_la_sesion_y_la_pantalla_se_guardan_al_recargar(pagina):
     """Se sirve la maqueta desde un origen http falso (con config.js sin API) porque el localStorage de
     file:// en Chromium headless a veces se pierde al recargar, y eso no pasa en un navegador normal."""
-    from conftest import FRONT
+    from comun_front import FRONT
 
     def servir(route):
         nombre = route.request.url.split("maqueta.test/")[1].split("#")[0] or "index.html"

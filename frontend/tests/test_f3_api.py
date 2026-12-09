@@ -5,7 +5,7 @@ desde la pantalla, como una persona. Después comprueba en la API que ha pasado 
 """
 import pytest
 
-from conftest import LOGINS, PANTALLAS, UUID, comprobar, entrar_api
+from comun_front import LOGINS, PANTALLAS, UUID, comprobar, entrar_api
 
 OCTUBRE = {"periodo_inicio": "2026-10-01", "periodo_fin": "2026-10-31"}
 
