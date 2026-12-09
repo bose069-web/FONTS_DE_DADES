@@ -48,6 +48,10 @@ DESCRIPCION = {
            "General i la Junta de Govern.",
     "SIS": "Sistemes: usuaris, permisos i rols de l'aplicació, telecontrol, SAGEDCAT, dades, "
            "integracions i manteniment informàtic.",
+    # Sin «inversions»: sin muestras propias, Obres se quedaba los informes de inversiones de
+    # Econòmic (11,5 % de propuestas erróneas en frío). Ver docs/enrutado-medidas.md.
+    "OBR": "Obres: direcció i execució de les obres sobre el terreny, licitacions i contractes "
+           "d'obra, seguiment tècnic, replanteig, manteniment de canonades, dipòsits i estacions.",
 }
 
 

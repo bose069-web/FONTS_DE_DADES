@@ -2,7 +2,7 @@
 
 Boubacar Seck · 27/11/2026 · tareas B1–B6 y servicio de departamento propuesto.
 
-Python 3.12+ · FastAPI · PostgreSQL/Supabase con las políticas RLS de Héctor · 50 tests contra un Postgres real.
+Python 3.12+ · FastAPI · PostgreSQL/Supabase con las políticas RLS de Héctor · paquete `fdd_datos` de Izan (../etl) para el departamento propuesto · 51 tests contra un Postgres real.
 
 ## Arrancar
 
@@ -15,12 +15,13 @@ uvicorn app.main:app --reload
 
 ## Base de datos (orden de las migraciones)
 
-1. `supabase/migrations/` (con Supabase: `supabase db push`):
+1. `supabase/migrations/` (en el Supabase del equipo, desde el SQL Editor: ver `docs/supabase-cambio-v11.md` antes de usar `supabase db push`):
    - `20261126000000_esquema_v1.sql` · esquema v1.0 de Héctor (`esquema-cat-v1.sql`).
    - `…100000_b1_permisos_api.sql` · permisos de `authenticated` sobre el esquema `cat`.
    - `…100100_b3_auth_usuario.sql` · trigger `auth.users → cat.usuario` (B3).
    - `…100200_propuestas_api.sql` · columnas y políticas de los puntos 4, 6, 9, 11, 13, 14 de la propuesta R5.
-   - `…100300_v11_vectorizacion.sql` · pgvector (en `public`), `fragmento`, `departamento_perfil`, `propuesta_destino` (E-R v1.1). `fragmento.archivo_id` apunta a `archivo`.
+   - `…100300_v11_vectorizacion.sql` · pgvector (en `public`) y las tablas de vectorización de Izan (`db/schema/030`) en `cat`, con RLS. `fragmento.archivo_id` apunta a `archivo`.
+   - `…20261130100000_retornado_sale_del_lote_pendiente_hector.sql` · un archivo retornado se puede revisar en un lote nuevo. Aplicada en Supabase el 01/12; **pendiente de que la revise Héctor.**
    - En Postgres local, antes de todo, `tests/sql/00_stub_supabase.sql` (imita `auth.users` y los roles). **En Supabase no se aplica.**
 2. `supabase/seed.sql` · datos **sintéticos** (5 usuarios de demo, 12 consorciados, 22 meses de suministro). Se genera con `python scripts/generar_seed.py`.
 
@@ -37,7 +38,7 @@ La API valida el token de Supabase Auth y, en cada petición, abre una transacci
 | B4 · Informes F1–F8 | `app/rutas/informes.py`, `calculo.py`, `interprete.py`, `resumen.py`, `exportar.py` | `test_b4_informes.py` (17) |
 | B5 · Lotes, decisiones, envíos, destinatarios | `app/rutas/lotes.py` | `test_b5_lotes_envios.py` (10) |
 | B6 · Validación y errores ca/es | `app/errores.py` | `test_b6_errores.py` (9) |
-| Departamento propuesto | `app/vectorizacion.py`, rutas en `app/rutas/archivos.py` | `test_vectorizacion.py` (10) |
+| Departamento propuesto (con `fdd_datos` de Izan) | `app/vectorizacion.py`, rutas en `app/rutas/archivos.py` | `test_vectorizacion.py` (10) |
 
 Reglas del proyecto que cumple el código:
 
@@ -55,7 +56,7 @@ Reglas del proyecto que cumple el código:
 Necesitan un PostgreSQL 15+ con la extensión pgvector y el usuario `postgres`/`postgres` en localhost:
 
 ```bash
-pytest -q        # 50 passed
+pytest -q        # 51 passed
 ```
 
 ## Qué falta (no es mío o depende de decisiones)
@@ -63,6 +64,6 @@ pytest -q        # 50 passed
 - **B7 Missatgeria:** depende de la duda 8 (Teams). Los avisos automáticos ya se guardan en `mensaje`.
 - **Tauler, comentarios de revisión y fichas por persona:** dependen de las decisiones 1 y 10 de R5.
 - **OCR y clasificación de archivos:** ETL de Izan. La API solo registra los archivos nuevos de la carpeta.
-- **Vectorizar los textos:** ETL de Izan. La API lee la tabla `fragmento`.
+- **Vectorizar:** lo hace el paquete de Izan, llamado por la API después de exportar (`EMBEDDINGS=ollama` con bge-m3, o `hashing` para pruebas).
 - **Informes con secciones (Sequera, Memòria…):** el MVP es «Subministrament mensual» (alcance del 17/11).
 - **Datos de CSV/Excel subidos (`archivo_datos_id`):** de momento se usan los datos cargados del CAT.

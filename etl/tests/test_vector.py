@@ -58,7 +58,8 @@ def test_margen_pequeno_queda_para_revisar(con_perfiles):
     assert p.departamento is None
     fila = conn.execute("SELECT departamento_propuesto_id, detalle FROM propuesta_destino WHERE id = %s",
                         (p.id,)).fetchone()
-    assert fila[0] is None and set(fila[1]["puntuaciones"]) == set(vector.DESCRIPCION)
+    deps = {r[0] for r in conn.execute("SELECT codigo FROM departamento")}
+    assert fila[0] is None and set(fila[1]["puntuaciones"]) == deps
     assert vector.decidir(conn, p.id, NURIA, "EXP") == "corregido"
 
 

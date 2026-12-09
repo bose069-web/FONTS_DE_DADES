@@ -27,12 +27,9 @@ log = logging.getLogger("fdd.vectorizacion")
 
 # Las descripciones de Izan van por código EXP/QUA/…; en el esquema de Héctor los códigos son otros.
 CODIGOS_IZAN = {"explotacio": "EXP", "qualitat": "QUA", "economic": "ECO", "energia": "ENE",
-                "direccio": "DIR", "sistemes": "SIS"}
+                "obres": "OBR", "direccio": "DIR", "sistemes": "SIS"}
 for _nuevo, _izan in CODIGOS_IZAN.items():
     V.DESCRIPCION.setdefault(_nuevo, V.DESCRIPCION[_izan])
-V.DESCRIPCION.setdefault(
-    "obres", "Obres: projectes d'obra, inversions en infraestructures, licitacions, execució i "
-             "seguiment de les obres, manteniment de canonades, dipòsits i estacions.")
 
 
 # ---- Modelo de embeddings ---------------------------------------------------
