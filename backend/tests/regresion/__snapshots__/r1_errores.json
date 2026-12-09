@@ -1,0 +1,112 @@
+{
+ "ARCHIVO_BLOQUEADO": {
+  "ca": "Aquest arxiu ja s'ha enviat i no es pot canviar.",
+  "es": "Este archivo ya se ha enviado y no se puede cambiar.",
+  "http": 409
+ },
+ "ARCHIVO_EN_OTRO_LOTE": {
+  "ca": "Algun arxiu ja és en un altre lot.",
+  "es": "Algún archivo ya está en otro lote.",
+  "http": 409
+ },
+ "ARCHIVO_NO_APROBADO": {
+  "ca": "Només es poden enviar arxius aprovats que encara no s'han enviat.",
+  "es": "Solo se pueden enviar archivos aprobados que todavía no se han enviado.",
+  "http": 422
+ },
+ "CAMBIO_PENDIENTE": {
+  "ca": "Ja hi ha un canvi pendent. Confirma'l o descarta'l abans de demanar-ne un altre.",
+  "es": "Ya hay un cambio pendiente. Confírmalo o descártalo antes de pedir otro.",
+  "http": 409
+ },
+ "COMENTARIO_OBLIGATORIO": {
+  "ca": "Escriu un comentari per poder retornar l'arxiu.",
+  "es": "Escribe un comentario para poder retornar el archivo.",
+  "http": 422
+ },
+ "DECISION_BLOQUEADA": {
+  "ca": "L'arxiu ja s'ha enviat: la decisió no es pot canviar.",
+  "es": "El archivo ya se ha enviado: la decisión no se puede cambiar.",
+  "http": 409
+ },
+ "DEPARTAMENTO_SIN_DECIDIR": {
+  "ca": "Confirma o canvia el departament de cada arxiu abans d'enviar.",
+  "es": "Confirma o cambia el departamento de cada archivo antes de enviar.",
+  "http": 422
+ },
+ "DESTINATARIO_CON_ENVIOS": {
+  "ca": "No es pot esborrar un destinatari que ja ha rebut enviaments. Desactiva'l.",
+  "es": "No se puede borrar un destinatario que ya ha recibido envíos. Desactívalo.",
+  "http": 409
+ },
+ "EMAIL_REPETIDO": {
+  "ca": "Ja hi ha algú amb aquest correu.",
+  "es": "Ya hay alguien con este correo.",
+  "http": 409
+ },
+ "ENVIO_VACIO": {
+  "ca": "Tria almenys un arxiu i un destinatari.",
+  "es": "Elige al menos un archivo y un destinatario.",
+  "http": 422
+ },
+ "LOTE_CON_DECISIONES": {
+  "ca": "No es pot anul·lar un lot amb decisions preses.",
+  "es": "No se puede anular un lote con decisiones tomadas.",
+  "http": 409
+ },
+ "NO_AUTENTICADO": {
+  "ca": "Cal iniciar sessió.",
+  "es": "Hay que iniciar sesión.",
+  "http": 401
+ },
+ "NO_ENCONTRADO": {
+  "ca": "No s'ha trobat.",
+  "es": "No se ha encontrado.",
+  "http": 404
+ },
+ "PERIODO_SIN_DATOS": {
+  "ca": "No hi ha dades per a aquest període.",
+  "es": "No hay datos para este periodo.",
+  "http": 422
+ },
+ "PETICION_NO_ENTENDIDA": {
+  "ca": "No he entès la petició. Prova amb «Treu les indústries» o «Agrupa per mes».",
+  "es": "No he entendido la petición. Prueba con «Quita las industrias» o «Agrupa por mes».",
+  "http": 422
+ },
+ "PROPUESTA_YA_RESUELTA": {
+  "ca": "Aquest arxiu ja està enviat: el departament no es pot desfer.",
+  "es": "Este archivo ya está enviado: el departamento no se puede deshacer.",
+  "http": 409
+ },
+ "REVISOR_ES_REDACTOR": {
+  "ca": "No pots ser revisor del teu propi lot.",
+  "es": "No puedes ser revisor de tu propio lote.",
+  "http": 422
+ },
+ "REVISOR_SIN_ROL": {
+  "ca": "Aquesta persona no té el rol de revisor.",
+  "es": "Esta persona no tiene el rol de revisor.",
+  "http": 422
+ },
+ "SIN_PERMISO": {
+  "ca": "No tens permís per fer això.",
+  "es": "No tienes permiso para hacer esto.",
+  "http": 403
+ },
+ "SIN_ROLES": {
+  "ca": "El teu usuari encara no té cap rol. Demana-ho a l'administració.",
+  "es": "Tu usuario todavía no tiene ningún rol. Pídelo a administración.",
+  "http": 403
+ },
+ "SIN_VECTORIZAR": {
+  "ca": "Aquest arxiu encara no s'ha analitzat. Tria el departament a mà.",
+  "es": "Este archivo todavía no se ha analizado. Elige el departamento a mano.",
+  "http": 409
+ },
+ "VALIDACION": {
+  "ca": "Revisa les dades del formulari.",
+  "es": "Revisa los datos del formulario.",
+  "http": 422
+ }
+}

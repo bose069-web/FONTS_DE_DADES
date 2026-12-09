@@ -1,0 +1,92 @@
+{
+ "avisos": [],
+ "parametros": {
+  "agrupacion": "comarca",
+  "filtros": {
+   "comarcas_ids": [],
+   "punto_entrega_id": null,
+   "tipo_consorciado": "industria"
+  },
+  "mostrar": {
+   "grafico": true,
+   "resumen": true,
+   "tabla": true
+  },
+  "periodo_comparado": null,
+  "periodo_fin": "2026-10-31",
+  "periodo_inicio": "2026-10-01"
+ },
+ "referencias": [
+  {
+   "columna": "volumen_m3",
+   "fila": "total",
+   "fin": 61,
+   "inicio": 51
+  },
+  {
+   "columna": "consorciados",
+   "fila": "total",
+   "fin": 68,
+   "inicio": 67
+  },
+  {
+   "columna": "volumen_m3",
+   "fila": "comarca:1",
+   "fin": 132,
+   "inicio": 122
+  },
+  {
+   "columna": "cuota_pct",
+   "fila": "comarca:1",
+   "fin": 141,
+   "inicio": 137
+  }
+ ],
+ "resumen": "Durant el mes d'octubre de 2026 s'han subministrat 812.888,34 m³ a 3 consorciats. Tarragonès és la comarca amb més volum: 538.537,04 m³ (66,2 % del total).",
+ "tabla": {
+  "columnas": [
+   {
+    "clave": "volumen_m3",
+    "unidad": "m3"
+   },
+   {
+    "clave": "consorciados",
+    "unidad": "count"
+   },
+   {
+    "clave": "cuota_pct",
+    "unidad": "%"
+   }
+  ],
+  "filas": [
+   {
+    "clave": "comarca:1",
+    "etiqueta": "Tarragonès",
+    "valores": {
+     "consorciados": 2,
+     "cuota_pct": 66.2,
+     "volumen_m3": 538537.04
+    }
+   },
+   {
+    "clave": "comarca:2",
+    "etiqueta": "Baix Camp",
+    "valores": {
+     "consorciados": 1,
+     "cuota_pct": 33.8,
+     "volumen_m3": 274351.3
+    }
+   }
+  ],
+  "total": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 3,
+    "cuota_pct": 100,
+    "volumen_m3": 812888.34
+   }
+  }
+ },
+ "titulo": "Subministrament, octubre 2026"
+}

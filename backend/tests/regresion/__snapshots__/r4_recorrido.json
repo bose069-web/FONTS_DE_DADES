@@ -1,0 +1,83 @@
+{
+ "cambiar_decision_tras_enviar": {
+  "codigo": "VALIDACION",
+  "detalle": "El lot ja no està en revisió.",
+  "http": 409
+ },
+ "departamento_final": [
+  "Qualitat",
+  "Direcció"
+ ],
+ "envio": {
+  "archivos": [
+   "Subministrament_2026-10_v1.pdf",
+   "Subministrament_2026-10_v1.xlsx"
+  ],
+  "codigo": "E-AAAA-001",
+  "destinatarios": [
+   "Agència de Salut Pública",
+   "Agència Catalana de l'Aigua"
+  ]
+ },
+ "estado_archivos": [
+  "enviado",
+  "enviado",
+  "en_revision"
+ ],
+ "estado_informe": "enviado",
+ "lote": {
+  "codigo": "L-AAAA-001",
+  "estado": "en_revision",
+  "mensaje": "Per revisar"
+ },
+ "lote_final": [
+  {
+   "archivo": "Subministrament_2026-10_v1.pdf",
+   "comentario": null,
+   "decision": "aprobado",
+   "enviado": true
+  },
+  {
+   "archivo": "Subministrament_2026-10_v1.xlsx",
+   "comentario": null,
+   "decision": "aprobado",
+   "enviado": true
+  },
+  {
+   "archivo": "Subministrament_2026-10_v1.docx",
+   "comentario": "Falta la comarca",
+   "decision": "retornado",
+   "enviado": false
+  }
+ ],
+ "lote_nuevo": {
+  "codigo": "L-AAAA-002",
+  "estado": "en_revision",
+  "mensaje": "Nova versió (retornat al lot L-AAAA-001)."
+ },
+ "mensajes_a_nuria": [
+  "L-AAAA-001 · Subministrament_2026-10_v1.docx retornat"
+ ],
+ "propuestas": [
+  {
+   "confianza_baja": true,
+   "estado": "propuesto",
+   "opciones": [
+    "Qualitat 12.5",
+    "Explotació 11.4",
+    "Direcció 10.4"
+   ],
+   "propuesta": null
+  },
+  {
+   "confianza_baja": false,
+   "estado": "propuesto",
+   "opciones": [
+    "Econòmic 22.7",
+    "Explotació 19.1",
+    "Direcció 12.5"
+   ],
+   "propuesta": "Econòmic"
+  }
+ ]
+}

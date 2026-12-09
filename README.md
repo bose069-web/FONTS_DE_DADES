@@ -89,6 +89,24 @@ Els errors surten en català o castellà, amb el text que dona el backend.
   Núria confirma, canvia i desfà el departament, envia dos arxius i desa un informe en un lot nou;
   Carles aprova i retorna; Laia dona d'alta i esborra un destinatari; la sessió es manté en recarregar.
 
+## Tests de regressió (Richard · 09/12)
+
+Un sol comandament ho prova tot (Postgres de `docker compose up -d` engegat):
+
+```bash
+bash tests-regressio.sh            # Linux/macOS · o: backend | frontend
+.\tests-regressio.ps1              # Windows      · o: -Que backend | -Que frontend
+```
+
+Resultat el 09/12: **backend 168 passed** (53 de Bouba/Izan + 115 de regressió) · **frontend 37 passed**.
+Detall de què prova cada fitxer: [`docs/tests-regressio.md`](docs/tests-regressio.md).
+
+- `backend/tests/regresion/`: contracte API ↔ `openapi.yaml` ↔ `api.js`, esquema de la BD, xifres de referència
+  dels informes i exportacions, el recorregut complet com el fa el frontend i la matriu de permisos per rol.
+- `frontend/tests/`: Playwright amb la maqueta sola (file://), el disseny (scroll, barra lateral, Nou informe)
+  i la maqueta connectada a `servidor_dev.py` amb una BD de tests.
+- Si un canvi és volgut, s'actualitzen els snapshots (`ACTUALIZAR_SNAPSHOTS=1` o `-Actualitza`) i es revisa el diff dels `.json`.
+
 ## Integració amb l'ETL d'Izan (Bouba · 30/11)
 
 La branca `izan/etl-datos` està fusionada aquí. El backend fa servir el paquet d'Izan (`etl/`, `fdd_datos`)

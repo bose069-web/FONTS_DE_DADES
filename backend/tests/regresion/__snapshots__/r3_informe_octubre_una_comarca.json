@@ -1,0 +1,74 @@
+{
+ "avisos": [],
+ "comarca": "alt-camp",
+ "parametros": {
+  "agrupacion": "comarca",
+  "filtros": {
+   "comarcas_ids": [
+    3
+   ],
+   "punto_entrega_id": null,
+   "tipo_consorciado": null
+  },
+  "mostrar": {
+   "grafico": true,
+   "resumen": true,
+   "tabla": true
+  },
+  "periodo_comparado": null,
+  "periodo_fin": "2026-10-31",
+  "periodo_inicio": "2026-10-01"
+ },
+ "referencias": [
+  {
+   "columna": "volumen_m3",
+   "fila": "total",
+   "fin": 61,
+   "inicio": 51
+  },
+  {
+   "columna": "consorciados",
+   "fila": "total",
+   "fin": 68,
+   "inicio": 67
+  }
+ ],
+ "resumen": "Durant el mes d'octubre de 2026 s'han subministrat 121.224,84 m³ a 1 consorciats.",
+ "tabla": {
+  "columnas": [
+   {
+    "clave": "volumen_m3",
+    "unidad": "m3"
+   },
+   {
+    "clave": "consorciados",
+    "unidad": "count"
+   },
+   {
+    "clave": "cuota_pct",
+    "unidad": "%"
+   }
+  ],
+  "filas": [
+   {
+    "clave": "comarca:3",
+    "etiqueta": "Alt Camp",
+    "valores": {
+     "consorciados": 1,
+     "cuota_pct": 100,
+     "volumen_m3": 121224.84
+    }
+   }
+  ],
+  "total": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 1,
+    "cuota_pct": 100,
+    "volumen_m3": 121224.84
+   }
+  }
+ },
+ "titulo": "Subministrament, octubre 2026"
+}

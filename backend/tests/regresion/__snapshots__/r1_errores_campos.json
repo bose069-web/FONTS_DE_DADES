@@ -1,0 +1,16 @@
+{
+ "bool_parsing": "Ha de ser sí o no.",
+ "date_from_datetime_parsing": "Ha de ser una data (AAAA-MM-DD).",
+ "date_parsing": "Ha de ser una data (AAAA-MM-DD).",
+ "date_type": "Ha de ser una data (AAAA-MM-DD).",
+ "enum": "Valor no permès.",
+ "int_parsing": "Ha de ser un número enter.",
+ "int_type": "Ha de ser un número enter.",
+ "list_type": "Ha de ser una llista.",
+ "literal_error": "Valor no permès.",
+ "missing": "És obligatori.",
+ "string_too_short": "No pot estar buit.",
+ "too_short": "No pot estar buit.",
+ "uuid_parsing": "Identificador no vàlid.",
+ "value_error": "Valor no vàlid."
+}

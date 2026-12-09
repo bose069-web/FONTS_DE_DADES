@@ -1,0 +1,92 @@
+{
+ "avisos": [],
+ "parametros": {
+  "agrupacion": "tipo_consorciado",
+  "filtros": {
+   "comarcas_ids": [],
+   "punto_entrega_id": null,
+   "tipo_consorciado": null
+  },
+  "mostrar": {
+   "grafico": true,
+   "resumen": true,
+   "tabla": true
+  },
+  "periodo_comparado": null,
+  "periodo_fin": "2026-10-31",
+  "periodo_inicio": "2026-10-01"
+ },
+ "referencias": [
+  {
+   "columna": "volumen_m3",
+   "fila": "total",
+   "fin": 63,
+   "inicio": 51
+  },
+  {
+   "columna": "consorciados",
+   "fila": "total",
+   "fin": 71,
+   "inicio": 69
+  },
+  {
+   "columna": "volumen_m3",
+   "fila": "tipo:municipio",
+   "fin": 133,
+   "inicio": 121
+  },
+  {
+   "columna": "cuota_pct",
+   "fila": "tipo:municipio",
+   "fin": 142,
+   "inicio": 138
+  }
+ ],
+ "resumen": "Durant el mes d'octubre de 2026 s'han subministrat 2.539.016,40 m³ a 12 consorciats. Municipis és el grup amb més volum: 1.726.128,06 m³ (68,0 % del total).",
+ "tabla": {
+  "columnas": [
+   {
+    "clave": "volumen_m3",
+    "unidad": "m3"
+   },
+   {
+    "clave": "consorciados",
+    "unidad": "count"
+   },
+   {
+    "clave": "cuota_pct",
+    "unidad": "%"
+   }
+  ],
+  "filas": [
+   {
+    "clave": "tipo:municipio",
+    "etiqueta": "Municipis",
+    "valores": {
+     "consorciados": 9,
+     "cuota_pct": 68,
+     "volumen_m3": 1726128.06
+    }
+   },
+   {
+    "clave": "tipo:industria",
+    "etiqueta": "Indústries",
+    "valores": {
+     "consorciados": 3,
+     "cuota_pct": 32,
+     "volumen_m3": 812888.34
+    }
+   }
+  ],
+  "total": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 2539016.4
+   }
+  }
+ },
+ "titulo": "Subministrament, octubre 2026"
+}

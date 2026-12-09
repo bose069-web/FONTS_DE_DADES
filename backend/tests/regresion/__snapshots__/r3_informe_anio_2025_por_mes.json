@@ -1,0 +1,176 @@
+{
+ "avisos": [],
+ "parametros": {
+  "agrupacion": "mes",
+  "filtros": {
+   "comarcas_ids": [],
+   "punto_entrega_id": null,
+   "tipo_consorciado": null
+  },
+  "mostrar": {
+   "grafico": true,
+   "resumen": true,
+   "tabla": true
+  },
+  "periodo_comparado": null,
+  "periodo_fin": "2025-12-31",
+  "periodo_inicio": "2025-01-01"
+ },
+ "referencias": [
+  {
+   "columna": "volumen_m3",
+   "fila": "total",
+   "fin": 87,
+   "inicio": 74
+  },
+  {
+   "columna": "consorciados",
+   "fila": "total",
+   "fin": 95,
+   "inicio": 93
+  },
+  {
+   "columna": "volumen_m3",
+   "fila": "mes:2025-06",
+   "fin": 163,
+   "inicio": 151
+  }
+ ],
+ "resumen": "Entre el mes de gener de 2025 i el de desembre de 2025 s'han subministrat 32.045.800,10 m³ a 12 consorciats. El mes amb més volum és juny de 2025, amb 3.270.102,48 m³.",
+ "tabla": {
+  "columnas": [
+   {
+    "clave": "volumen_m3",
+    "unidad": "m3"
+   },
+   {
+    "clave": "consorciados",
+    "unidad": "count"
+   },
+   {
+    "clave": "cuota_pct",
+    "unidad": "%"
+   }
+  ],
+  "filas": [
+   {
+    "clave": "mes:2025-01",
+    "etiqueta": "gen. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 7.1,
+     "volumen_m3": 2278864.63
+    }
+   },
+   {
+    "clave": "mes:2025-02",
+    "etiqueta": "febr. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 7.2,
+     "volumen_m3": 2314357.96
+    }
+   },
+   {
+    "clave": "mes:2025-03",
+    "etiqueta": "març 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 8.1,
+     "volumen_m3": 2580844.18
+    }
+   },
+   {
+    "clave": "mes:2025-04",
+    "etiqueta": "abr. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 8,
+     "volumen_m3": 2579660.93
+    }
+   },
+   {
+    "clave": "mes:2025-05",
+    "etiqueta": "maig 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 8,
+     "volumen_m3": 2560979.4
+    }
+   },
+   {
+    "clave": "mes:2025-06",
+    "etiqueta": "juny 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 10.2,
+     "volumen_m3": 3270102.48
+    }
+   },
+   {
+    "clave": "mes:2025-07",
+    "etiqueta": "jul. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 9.9,
+     "volumen_m3": 3171078.66
+    }
+   },
+   {
+    "clave": "mes:2025-08",
+    "etiqueta": "ag. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 10,
+     "volumen_m3": 3199797.08
+    }
+   },
+   {
+    "clave": "mes:2025-09",
+    "etiqueta": "set. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 8.2,
+     "volumen_m3": 2622142.1
+    }
+   },
+   {
+    "clave": "mes:2025-10",
+    "etiqueta": "oct. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 7.9,
+     "volumen_m3": 2530797.48
+    }
+   },
+   {
+    "clave": "mes:2025-11",
+    "etiqueta": "nov. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 8,
+     "volumen_m3": 2560776.06
+    }
+   },
+   {
+    "clave": "mes:2025-12",
+    "etiqueta": "des. 2025",
+    "valores": {
+     "consorciados": 12,
+     "cuota_pct": 7.4,
+     "volumen_m3": 2376399.14
+    }
+   }
+  ],
+  "total": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 32045800.1
+   }
+  }
+ },
+ "titulo": "Subministrament, gener 2025 – desembre 2025"
+}

@@ -1,0 +1,1442 @@
+{
+ "Agrupa per mes": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 160585.89,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 121224.84,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 32697.45,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12663.59,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 12,
+    "fila": "mes:2026-10"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 100,
+    "fila": "mes:2026-10"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 2539016.4,
+    "fila": "mes:2026-10"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Agrupació: per mes"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "mes",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "agrupacion",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 2539016.4
+   }
+  }
+ },
+ "Agrupa per punts": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 160585.89,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 121224.84,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 32697.45,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12663.59,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:16"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 10.8,
+    "fila": "punto:16"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 274351.3,
+    "fila": "punto:16"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:15"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 10.2,
+    "fila": "punto:15"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 260144.89,
+    "fila": "punto:15"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:4"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 9.5,
+    "fila": "punto:4"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 241852.1,
+    "fila": "punto:4"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:5"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 8.7,
+    "fila": "punto:5"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 219770.81,
+    "fila": "punto:5"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:1"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 8.3,
+    "fila": "punto:1"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 211319.07,
+    "fila": "punto:1"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:2"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 8,
+    "fila": "punto:2"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 203936.97,
+    "fila": "punto:2"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:3"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 7.6,
+    "fila": "punto:3"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 192940.23,
+    "fila": "punto:3"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:6"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 6.5,
+    "fila": "punto:6"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 165990.13,
+    "fila": "punto:6"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:8"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 6.3,
+    "fila": "punto:8"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 160585.89,
+    "fila": "punto:8"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:13"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 5.6,
+    "fila": "punto:13"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 142233.12,
+    "fila": "punto:13"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:14"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 5.4,
+    "fila": "punto:14"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 136159.03,
+    "fila": "punto:14"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:12"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 5.1,
+    "fila": "punto:12"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 128901.65,
+    "fila": "punto:12"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:7"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 4.8,
+    "fila": "punto:7"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 121224.84,
+    "fila": "punto:7"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:11"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 1.3,
+    "fila": "punto:11"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 34245.33,
+    "fila": "punto:11"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:9"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 1.3,
+    "fila": "punto:9"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 32697.45,
+    "fila": "punto:9"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "punto:10"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 0.5,
+    "fila": "punto:10"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 12663.59,
+    "fila": "punto:10"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Agrupació: per punts"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "punto_entrega",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "agrupacion",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 2539016.4
+   }
+  }
+ },
+ "Agrupa por tipo": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 160585.89,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 121224.84,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 32697.45,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12663.59,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 9,
+    "fila": "tipo:municipio"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 68,
+    "fila": "tipo:municipio"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 1726128.06,
+    "fila": "tipo:municipio"
+   },
+   {
+    "antes": null,
+    "columna": "consorciados",
+    "despues": 3,
+    "fila": "tipo:industria"
+   },
+   {
+    "antes": null,
+    "columna": "cuota_pct",
+    "despues": 32,
+    "fila": "tipo:industria"
+   },
+   {
+    "antes": null,
+    "columna": "volumen_m3",
+    "despues": 812888.34,
+    "fila": "tipo:industria"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Agrupació: per tipo"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "tipo_consorciado",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "agrupacion",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 2539016.4
+   }
+  }
+ },
+ "Només les indústries": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": 2,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": 66.2,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": 538537.04,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": 1,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": 33.8,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": 274351.3,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 160585.89,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 121224.84,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 32697.45,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12663.59,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12,
+    "columna": "consorciados",
+    "despues": 3,
+    "fila": "total"
+   },
+   {
+    "antes": 2539016.4,
+    "columna": "volumen_m3",
+    "despues": 812888.34,
+    "fila": "total"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Filtre de tipus: només indústries"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": "industria"
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "filtro",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 3,
+    "cuota_pct": 100,
+    "volumen_m3": 812888.34
+   }
+  }
+ },
+ "Quita las industrias": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": 2,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": 42.7,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": 737097.92,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": 2,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": 36.4,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": 627613.04,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": 9.3,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": 7,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": 2,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": 1.9,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": 0.7,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12,
+    "columna": "consorciados",
+    "despues": 9,
+    "fila": "total"
+   },
+   {
+    "antes": 2539016.4,
+    "columna": "volumen_m3",
+    "despues": 1726128.06,
+    "fila": "total"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Filtre de tipus: només municipis"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": "municipio"
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "filtro",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 9,
+    "cuota_pct": 100,
+    "volumen_m3": 1726128.06
+   }
+  }
+ },
+ "Treu el Baix Ebre": {
+  "diferencias": [
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": 50.9,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": 36,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": 6.4,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 1,
+    "columna": "consorciados",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": null,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 12,
+    "columna": "consorciados",
+    "despues": 11,
+    "fila": "total"
+   },
+   {
+    "antes": 2539016.4,
+    "columna": "volumen_m3",
+    "despues": 2504771.07,
+    "fila": "total"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Sense la comarca Baix Ebre"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "filtro",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 11,
+    "cuota_pct": 100,
+    "volumen_m3": 2504771.07
+   }
+  }
+ },
+ "Treu el gràfic": {
+  "diferencias": [],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Amaga: grafico"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": false,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "texto",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 2539016.4
+   }
+  }
+ },
+ "Treu les indústries": {
+  "diferencias": [
+   {
+    "antes": 4,
+    "columna": "consorciados",
+    "despues": 2,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": 42.7,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": 737097.92,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 3,
+    "columna": "consorciados",
+    "despues": 2,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": 36.4,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": 627613.04,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 6.3,
+    "columna": "cuota_pct",
+    "despues": 9.3,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": 7,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": 2,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 1.3,
+    "columna": "cuota_pct",
+    "despues": 1.9,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 0.5,
+    "columna": "cuota_pct",
+    "despues": 0.7,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 12,
+    "columna": "consorciados",
+    "despues": 9,
+    "fila": "total"
+   },
+   {
+    "antes": 2539016.4,
+    "columna": "volumen_m3",
+    "despues": 1726128.06,
+    "fila": "total"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Filtre de tipus: només municipis"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": "municipio"
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-10-01"
+  },
+  "tipo": "filtro",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 9,
+    "cuota_pct": 100,
+    "volumen_m3": 1726128.06
+   }
+  }
+ },
+ "Últim trimestre": {
+  "diferencias": [
+   {
+    "antes": 50.2,
+    "columna": "cuota_pct",
+    "despues": 50.4,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 1275634.96,
+    "columna": "volumen_m3",
+    "despues": 4181158.38,
+    "fila": "comarca:1"
+   },
+   {
+    "antes": 35.5,
+    "columna": "cuota_pct",
+    "despues": 35.9,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 901964.34,
+    "columna": "volumen_m3",
+    "despues": 2979770.16,
+    "fila": "comarca:2"
+   },
+   {
+    "antes": 160585.89,
+    "columna": "volumen_m3",
+    "despues": 523483.55,
+    "fila": "comarca:4"
+   },
+   {
+    "antes": 4.8,
+    "columna": "cuota_pct",
+    "despues": 4.2,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 121224.84,
+    "columna": "volumen_m3",
+    "despues": 351822.81,
+    "fila": "comarca:3"
+   },
+   {
+    "antes": 34245.33,
+    "columna": "volumen_m3",
+    "despues": 109396.1,
+    "fila": "comarca:7"
+   },
+   {
+    "antes": 32697.45,
+    "columna": "volumen_m3",
+    "despues": 103763.02,
+    "fila": "comarca:5"
+   },
+   {
+    "antes": 12663.59,
+    "columna": "volumen_m3",
+    "despues": 43785.75,
+    "fila": "comarca:6"
+   },
+   {
+    "antes": 2539016.4,
+    "columna": "volumen_m3",
+    "despues": 8293179.77,
+    "fila": "total"
+   }
+  ],
+  "estado": "propuesto",
+  "interpretacion": [
+   "Període: últims 3 mesos amb dades"
+  ],
+  "parametros_propuestos": {
+   "agrupacion": "comarca",
+   "filtros": {
+    "comarcas_ids": [],
+    "punto_entrega_id": null,
+    "tipo_consorciado": null
+   },
+   "mostrar": {
+    "grafico": true,
+    "resumen": true,
+    "tabla": true
+   },
+   "periodo_comparado": null,
+   "periodo_fin": "2026-10-31",
+   "periodo_inicio": "2026-08-01"
+  },
+  "tipo": "filtro",
+  "total_previsto": {
+   "clave": "total",
+   "etiqueta": "Total",
+   "valores": {
+    "consorciados": 12,
+    "cuota_pct": 100,
+    "volumen_m3": 8293179.77
+   }
+  }
+ }
+}
