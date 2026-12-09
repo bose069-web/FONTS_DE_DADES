@@ -18,7 +18,7 @@ if ($Actualitza) { $env:ACTUALIZAR_SNAPSHOTS = "1" }
 docker compose up -d bd | Out-Null
 
 if ($Que -in "tot", "frontend") {
-    & $py -c "import playwright" 2>$null
+    & $py -c "import playwright, selenium" 2>$null
     if ($LASTEXITCODE -ne 0) { & $py -m pip install -q -r frontend\tests\requirements.txt }
     & $py -m playwright install chromium *> $null
     if ($LASTEXITCODE -ne 0) { Write-Host "· Sense Chromium de Playwright: es farà servir Chrome o Edge" }

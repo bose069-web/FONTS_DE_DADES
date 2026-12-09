@@ -98,7 +98,7 @@ bash tests-regressio.sh            # Linux/macOS · o: backend | frontend
 .\tests-regressio.ps1              # Windows      · o: -Que backend | -Que frontend
 ```
 
-Resultat el 09/12: **backend 174 passed** (53 de Bouba/Izan + 121 de regressió) · **frontend 39 passed**.
+Resultat el 09/12: **backend 174 passed** (53 de Bouba/Izan + 121 de regressió) · **frontend 51 passed** (39 Playwright + 12 Selenium).
 Detall de què prova cada fitxer: [`docs/tests-regressio.md`](docs/tests-regressio.md).
 
 - `backend/tests/regresion/`: contracte API ↔ `openapi.yaml` ↔ `api.js`, esquema de la BD, xifres de referència
@@ -106,6 +106,7 @@ Detall de què prova cada fitxer: [`docs/tests-regressio.md`](docs/tests-regress
   i el lot tancat (`DECISION_BLOQUEADA`) i l'anul·lació per l'admin.
 - `frontend/tests/`: Playwright amb la maqueta sola (file://), el disseny (scroll, barra lateral, Nou informe)
   i la maqueta connectada a `servidor_dev.py` amb una BD de tests.
+- `frontend/tests/selenium/`: els mateixos casos de la maqueta connectada amb Selenium WebDriver (Chrome o Edge).
 - Si un canvi és volgut, s'actualitzen els snapshots (`ACTUALIZAR_SNAPSHOTS=1` o `-Actualitza`) i es revisa el diff dels `.json`.
 
 ## Integració amb l'ETL d'Izan (Bouba · 30/11)

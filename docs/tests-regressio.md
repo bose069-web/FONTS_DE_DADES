@@ -1,6 +1,6 @@
 # Tests de regressió · Font de Dades
 
-Richard Enrich · 09/12/2026 (actualitzat amb el punt 3) · Branca `richard/tests-regressio` (front/back + `izan/integracion-supabase`)
+Richard Enrich · 09/12/2026 (actualitzat: punt 3 i Selenium) · Branca `richard/tests-regressio` (front/back + `izan/integracion-supabase`)
 
 Serveixen per saber, abans de fusionar res, si un canvi trenca alguna cosa que ja funcionava:
 al backend, al frontend o entre els dos.
@@ -34,7 +34,9 @@ i al commit es veu el diff dels `.json` de `__snapshots__/`: així tothom veu qu
 | Backend: tests de Bouba i Izan | 53 passed | |
 | Backend: regressió nova | 121 passed | |
 | **Backend total** | **174 passed** | ~60 s |
-| **Frontend** (Playwright) | **39 passed** | ~65 s |
+| Frontend: Playwright | 39 passed | ~65 s |
+| Frontend: Selenium | 12 passed | ~45 s |
+| **Frontend total** | **51 passed** | ~115 s |
 
 ## Backend · `backend/tests/regresion/`
 
@@ -55,7 +57,11 @@ i al commit es veu el diff dels `.json` de `__snapshots__/`: així tothom veu qu
 | `test_f2_disseny.py` | Cap pantalla surt per la dreta (1440, 1280 i mòbil 390); Accés i Missatgeria sense scroll; barra lateral de dalt a baix; Nou informe (disseny A del 04/12): botons del mateix ample, camps de 40 px, passos en dues columnes i, en mòbil, una columna i botons de 44 px. |
 | `test_f3_api.py` | Maqueta connectada a `servidor_dev.py` amb una BD neta a cada test: accés i usuari inexistent, totes les pantalles amb dades de l'API, Carles aprova i retorna (amb comentari obligatori), Núria torna a revisar un retornat en un lot nou, enviament amb departament proposat, Laia dona d'alta i de baixa un destinatari, sessió caducada torna a l'accés. Punt 3: en un lot tancat, els enviats surten amb el cadenat i sense botons; si el revisor té la pantalla vella i intenta retornar un arxiu ja enviat, veu «L'arxiu ja s'ha enviat: la decisió no es pot canviar.» |
 
-El navegador és el Chromium de Playwright; si no hi és, Chrome o Edge (Windows sempre té Edge).
+| `selenium/test_s3_api_selenium.py` | **Selenium WebDriver**: els mateixos 12 casos de la maqueta connectada (accés, totes les pantalles amb dades de l'API, aprovar i retornar, tornar a revisar en un lot nou, enviament amb departament proposat, destinataris, sessió caducada) i el punt 3: lot tancat amb cadenat i, amb la pantalla vella, el missatge «L'arxiu ja s'ha enviat». |
+
+Navegador: a Playwright, el seu Chromium; si no hi és, Chrome o Edge (Windows sempre té Edge).
+A Selenium, Chrome per defecte (`FDD_NAVEGADOR=edge` per a Edge); Selenium Manager baixa sol el driver que toca.
+`FDD_VER=1` obre el navegador a la pantalla per veure com fa els clics.
 
 ## Què han trobat ja
 
