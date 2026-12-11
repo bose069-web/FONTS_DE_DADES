@@ -36,7 +36,7 @@
     api_down: `No es pot connectar amb l'API (${HOST}). Arrenca el backend o obre index.html sense servidor per fer servir la maqueta sola.`,
     login_dev: "Servidor de desenvolupament: entra només amb l'usuari, sense contrasenya.",
     login_sb: "Entra amb el correu i la contrasenya del Consorci.",
-    login_e: "No s'ha pogut iniciar la sessió. Revisa l'usuari.",
+    login_e: "No s'ha pogut iniciar la sessió. Revisa el correu (o l'usuari) i la contrasenya.",
     api_only_sub: "Amb l'API, de moment només es pot desar el Subministrament mensual (és el que fa el backend).",
     api_file: "Arxiu de la carpeta, registrat a l'API.",
     rs_sim: n => n ? sim(n) : "Comparat amb els arxius ja enviats a cada departament",
@@ -51,7 +51,7 @@
     api_down: `No se puede conectar con la API (${HOST}). Arranca el backend o abre index.html sin servidor para usar la maqueta sola.`,
     login_dev: "Servidor de desarrollo: entra solo con el usuario, sin contraseña.",
     login_sb: "Entra con el correo y la contraseña del Consorcio.",
-    login_e: "No se ha podido iniciar la sesión. Revisa el usuario.",
+    login_e: "No se ha podido iniciar la sesión. Revisa el correo (o el usuario) y la contraseña.",
     api_only_sub: "Con la API, de momento solo se puede guardar el Subministrament mensual (es lo que hace el backend).",
     api_file: "Archivo de la carpeta, registrado en la API.",
     rs_sim: n => n ? simEs(n) : "Comparado con los archivos ya enviados a cada departamento",
@@ -103,6 +103,7 @@
     if (!v) throw new ErrorApi(t("login_e"));
     if ((CFG.AUTH || "dev") === "supabase") {
       const email = v.includes("@") ? v : `${v}@${CFG.EMAIL_DOMAIN || "cat.example"}`;
+      if (!contrasenya) throw new ErrorApi(t("login_p"));
       let r;
       try {
         r = await fetch(String(CFG.SUPABASE_URL).replace(/\/+$/, "") + "/auth/v1/token?grant_type=password", {
@@ -111,7 +112,8 @@
         });
       } catch (e) { throw new ErrorApi(t("api_down")); }
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.access_token) throw new ErrorApi(d.error_description || d.msg || t("login_e"));
+      // Supabase respon en anglès («Invalid login credentials»…): es mostra el missatge propi
+      if (!r.ok || !d.access_token) throw new ErrorApi(r.status >= 500 ? t("api_down") : t("login_e"));
       token = d.access_token;
     } else {
       token = (await call("POST", "/dev/token", { login: v })).access_token;
@@ -222,15 +224,10 @@
     nota.textContent = dev ? t("login_dev") : t("login_sb");
     f.querySelector(".field").before(nota);
     if (dev) $("#lp").closest(".field").hidden = true;
-    else $("#lu").placeholder = `nvalls@${CFG.EMAIL_DOMAIN || "cat.example"}`;
+    else $("#lu").placeholder = `nom@${CFG.EMAIL_DOMAIN || "cat.example"}`;
     const entra = (u, p) => run(async () => { await login(u, p); go("#inicio"); toast(t("t_hello", me().nombre)); },
       e => { const er = $("#le"); if (er) { er.textContent = e.message; er.hidden = false; } else toast(e.message, true); });
     f.onsubmit = e => { e.preventDefault(); entra($("#lu").value, $("#lp").value); };
-    document.querySelectorAll("[data-as]").forEach(b => b.onclick = () => {
-      const u = USERS.find(x => x.id === +b.dataset.as) || DEF.find(x => x.id === +b.dataset.as);
-      if (dev) entra(u.login);
-      else { $("#lu").value = u.login; $("#lp").focus(); }
-    });
   };
 
   // Aprova (el revisor, dins del lot)

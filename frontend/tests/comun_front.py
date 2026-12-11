@@ -22,6 +22,9 @@ LOGINS = {"nvalls": "Núria Valls", "cmas": "Carles Mas", "lsoler": "Laia Soler"
 UUID = {"nvalls": "00000000-0000-4000-8000-000000000001", "cmas": "00000000-0000-4000-8000-000000000002",
         "lsoler": "00000000-0000-4000-8000-000000000003"}
 
+# La maqueta pide contraseña pero no la comprueba (no tiene ninguna guardada)
+CONTRASENYA_MAQUETA = "maqueta"
+
 # Pantallas de la barra lateral de cada perfil (y otras a las que se llega con enlaces)
 PANTALLAS = {
     "nvalls": ["#inicio", "#nou", "#tauler", "#archivos", "#envios", "#lotes", "#missatges", "#ajustos", "#informe/1", "#lote/1"],
@@ -37,7 +40,9 @@ def comprobar(nombre, valor):
 def entrar_maqueta(p, login: str):
     p.goto(MAQUETA)
     p.wait_for_selector("#lg")
-    p.locator("[data-as]", has_text=login).click()
+    p.fill("#lu", login)
+    p.fill("#lp", CONTRASENYA_MAQUETA)
+    p.locator("#lg button[type=submit]").click()
     p.wait_for_selector(".app .side nav")
 
 

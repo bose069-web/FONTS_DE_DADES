@@ -2,7 +2,7 @@
 y la estructura de cada pantalla (títulos, columnas, botones, menú) no cambia sin querer."""
 import pytest
 
-from comun_front import LOGINS, MAQUETA, PANTALLAS, comprobar, entrar_maqueta
+from comun_front import CONTRASENYA_MAQUETA, LOGINS, MAQUETA, PANTALLAS, comprobar, entrar_maqueta
 
 
 def test_acceso_incorrecto(pagina):
@@ -10,6 +10,7 @@ def test_acceso_incorrecto(pagina):
     pagina.wait_for_selector("#lg")
     assert pagina.locator("#le").is_hidden()
     pagina.fill("#lu", "nadie")
+    pagina.fill("#lp", CONTRASENYA_MAQUETA)
     pagina.locator("#lg button[type=submit]").click()
     assert pagina.locator("#le").is_visible()
     assert pagina.locator(".app").count() == 0
@@ -18,10 +19,44 @@ def test_acceso_incorrecto(pagina):
 def test_acceso_con_el_usuario_escrito(pagina):
     pagina.goto(MAQUETA)
     pagina.fill("#lu", "  NVALLS ")
+    pagina.fill("#lp", CONTRASENYA_MAQUETA)
     pagina.locator("#lg button[type=submit]").click()
     pagina.wait_for_selector(".app .side nav")
     assert pagina.url.endswith("#inicio")
     assert ", Núria." in pagina.locator("#view").inner_text()
+
+
+def test_acceso_con_el_correo(pagina):
+    pagina.goto(MAQUETA)
+    pagina.fill("#lu", "cmas@cat.example")
+    pagina.fill("#lp", CONTRASENYA_MAQUETA)
+    pagina.locator("#lg button[type=submit]").click()
+    pagina.wait_for_selector(".app .side nav")
+    assert ", Carles." in pagina.locator("#view").inner_text()
+
+
+def test_correo_de_otro_dominio(pagina):
+    pagina.goto(MAQUETA)
+    pagina.fill("#lu", "cmas@gmail.com")
+    pagina.fill("#lp", CONTRASENYA_MAQUETA)
+    pagina.locator("#lg button[type=submit]").click()
+    assert pagina.locator("#le").is_visible()
+    assert pagina.locator(".app").count() == 0
+
+
+def test_sin_contrasena(pagina):
+    pagina.goto(MAQUETA)
+    pagina.fill("#lu", "nvalls")
+    pagina.locator("#lg button[type=submit]").click()
+    assert pagina.locator("#le").is_visible()
+    assert "contrasenya" in pagina.locator("#le").inner_text().lower()
+    assert pagina.locator(".app").count() == 0
+
+
+def test_sin_accesos_de_ejemplo(pagina):
+    pagina.goto(MAQUETA)
+    pagina.wait_for_selector("#lg")
+    assert pagina.locator("[data-as], .demo-acc").count() == 0
 
 
 @pytest.mark.parametrize("login", sorted(LOGINS))
@@ -84,7 +119,9 @@ def test_la_sesion_y_la_pantalla_se_guardan_al_recargar(pagina):
 
     pagina.route("http://maqueta.test/**", servir)
     pagina.goto("http://maqueta.test/index.html")
-    pagina.locator("[data-as]", has_text="nvalls").click()
+    pagina.fill("#lu", "nvalls")
+    pagina.fill("#lp", CONTRASENYA_MAQUETA)
+    pagina.locator("#lg button[type=submit]").click()
     pagina.wait_for_selector(".app .side nav")
     pagina.ir("#archivos")
     pagina.reload()

@@ -312,14 +312,6 @@ dialog::backdrop{background:rgba(8,30,60,.45)}
 .login form{margin:auto 0;max-width:400px;width:100%}
 .login .field input{width:100%;padding:10px 12px}
 .login .btn{width:100%;margin-top:4px;padding:11px 16px}
-.demo-acc{margin-top:26px}
-.demo-acc p{font-size:12px;color:var(--texto-2);margin:0 0 10px;display:flex;align-items:center;gap:10px}
-.demo-acc p::before,.demo-acc p::after{content:"";flex:1;height:1px;background:var(--line)}
-.demo-acc div{display:flex;flex-direction:column;gap:8px}
-.demo-acc button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--titulo);text-align:left;transition:border-color .15s,background .15s}
-.demo-acc button:hover{border-color:var(--azul);background:var(--azul-claro)}
-.demo-acc button .who{flex:1} .demo-acc button small{display:block;color:var(--texto-2);font-size:12px}
-.demo-acc button code{color:var(--texto-2);font-size:12px}
 .login .foot{font-size:12.5px;color:var(--texto-2);margin:0}
 .hero{background:#0B3C78 center/cover no-repeat;color:#fff;display:flex;flex-direction:column;padding:48px;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,28,58,.10) 0,rgba(3,28,58,.05) 45%,rgba(3,28,58,.6) 100%)}
@@ -656,7 +648,6 @@ dl.ro dt{color:var(--texto-2)} dl.ro dd{margin:0;color:var(--titulo);font-weight
 .login .lf{background:var(--bg)}
 .login form{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--azul);padding:32px 32px 28px;max-width:440px;box-shadow:0 1px 2px rgba(15,35,65,.06),0 12px 32px rgba(15,35,65,.08)}
 .login form h1{margin-top:0}
-.demo-acc button{border-radius:0}
 /* plantilles del departament sense scroll */
 .tablewrap>table.fit{min-width:0;table-layout:auto}
 table.fit th,table.fit td{padding-left:12px;padding-right:12px}
@@ -958,7 +949,6 @@ dialog{border-radius:16px}
 .login form{border:1px solid var(--line);border-radius:20px;padding:48px 52px 44px;max-width:600px;box-shadow:0 2px 4px rgba(14,35,64,.04),0 18px 44px rgba(14,35,64,.12)}
 .login .field input{height:54px;border-radius:10px;padding:0 14px;font-size:15px}
 .login .btn{padding:16px;border-radius:10px}
-.demo-acc button{border-radius:4px}
 
 /* ---- Informe amb seccions: decisió, punts clau i seccions amb la idea principal a dalt ---- */
 .decide{display:flex;align-items:center;justify-content:space-between;gap:20px 28px;flex-wrap:wrap;padding:28px 32px;margin-bottom:26px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#0B3A72 0,#0060A8 100%);box-shadow:var(--sh)}
@@ -1128,18 +1118,12 @@ label.search input{padding-left:36px}
   .login .field{margin-bottom:12px}
   .login .field input{height:46px}
   .login .btn{padding:13px}
-  .demo-acc{margin-top:18px}
-  .demo-acc div{gap:6px}
-  .demo-acc button{padding:7px 12px}
   .login .foot{margin-top:14px}
 }
 @media (min-width:901px) and (max-height:700px){
   .login .lf .top{margin-bottom:18px}
   .login form{padding:24px 40px 22px}
   .login form h1{font-size:34px}
-  .demo-acc div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .demo-acc button{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 6px}
-  .demo-acc button code{display:none}
 }
 @media (max-width:900px){
   .login .lf{padding:18px 16px 14px}
@@ -1150,15 +1134,7 @@ label.search input{padding-left:36px}
   .login .note{margin-bottom:12px!important;padding-top:8px;padding-bottom:8px}
   .login .field{margin-bottom:10px}
   .login .field input{height:44px}
-  .demo-acc{margin-top:14px}
-  .demo-acc div{gap:6px}
-  .demo-acc button{padding:6px 10px}
   .login .foot{margin-top:12px}
-}
-@media (max-width:900px) and (max-height:760px){
-  .demo-acc div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .demo-acc button{flex-direction:column;align-items:center;text-align:center;gap:3px;padding:7px 4px}
-  .demo-acc button code,.demo-acc button small{display:none}
 }
 
 /* v1.4 · Menys espai buit al final de la pàgina. Només se'n deixa més quan surt la barra flotant
@@ -1245,8 +1221,8 @@ const I18N = {
   app:"Revisió d'informes", nav_inicio:"Inici", nav_archivos:"Arxius", nav_lotes:"Lots", nav_envios:"Enviaments", nav_dest:"Destinataris", nav_usuarios:"Usuaris", sec_admin:"Administració",
   logout:"Tanca la sessió", demo:"Maqueta · dades sintètiques · v0.2", reset:"Restableix les dades", ia_local:"IA local: PaddleOCR + Qwen3",
   r_red:"Redactora", r_rev:"Revisor", r_adm:"Administradora",
-  login_t:"Inicia la sessió", login_l:"Entra amb el teu usuari del Consorci per revisar i enviar els informes.", f_user:"Usuari", f_pass:"Contrasenya", login_b:"Inicia la sessió",
-  login_e:"Usuari no reconegut. Prova amb un dels accessos de demostració.", demo_acc:"Accessos de demostració (la maqueta no comprova la contrasenya)",
+  login_t:"Inicia la sessió", login_l:"Entra amb el teu correu (o nom d'usuari) i la contrasenya del Consorci.", f_user:"Correu o usuari", f_pass:"Contrasenya", login_b:"Inicia la sessió",
+  login_e:"El correu, l'usuari o la contrasenya no són correctes.", login_p:"Escriu la contrasenya.",
   login_foot:"Si no tens accés, demana'l a l'equip de Sistemes del Consorci.", hero:"Revisa i envia els informes de la carpeta amb l'ajuda de la IA local.", hero_s:"Dades sintètiques · maqueta per a la presentació",
   welcome:n=>`Hola, ${n}`, p_pend:"Pendent de la teva revisió", p_mine:"Els meus lots", p_env:"Darrers enviaments", p_adm:"Administració",
   none_pend:"No tens cap lot pendent de revisar.", none_mine:"Encara no has creat cap lot.", see_all:"Veure-ho tot",
@@ -1290,8 +1266,8 @@ const I18N = {
   app:"Revisión de informes", nav_inicio:"Inicio", nav_archivos:"Archivos", nav_lotes:"Lotes", nav_envios:"Envíos", nav_dest:"Destinatarios", nav_usuarios:"Usuarios", sec_admin:"Administración",
   logout:"Cerrar sesión", demo:"Maqueta · datos sintéticos · v0.2", reset:"Restablecer datos", ia_local:"IA local: PaddleOCR + Qwen3",
   r_red:"Redactora", r_rev:"Revisor", r_adm:"Administradora",
-  login_t:"Inicia sesión", login_l:"Entra con tu usuario del Consorci para revisar y enviar los informes.", f_user:"Usuario", f_pass:"Contraseña", login_b:"Iniciar sesión",
-  login_e:"Usuario no reconocido. Prueba con uno de los accesos de demostración.", demo_acc:"Accesos de demostración (la maqueta no comprueba la contraseña)",
+  login_t:"Inicia sesión", login_l:"Entra con tu correo (o nombre de usuario) y la contraseña del Consorci.", f_user:"Correo o usuario", f_pass:"Contraseña", login_b:"Iniciar sesión",
+  login_e:"El correo, el usuario o la contraseña no son correctos.", login_p:"Escribe la contraseña.",
   login_foot:"Si no tienes acceso, pídelo al equipo de Sistemas del Consorci.", hero:"Revisa y envía los informes de la carpeta con la ayuda de la IA local.", hero_s:"Datos sintéticos · maqueta para la presentación",
   welcome:n=>`Hola, ${n}`, p_pend:"Pendiente de tu revisión", p_mine:"Mis lotes", p_env:"Últimos envíos", p_adm:"Administración",
   none_pend:"No tienes ningún lote pendiente de revisar.", none_mine:"Todavía no has creado ningún lote.", see_all:"Ver todo",
@@ -1942,13 +1918,10 @@ function vLogin(){
       <form id="lg" novalidate>
         <h1>${esc(t("login_t"))}</h1><span class="dash"></span>
         <p style="margin:16px 0 24px">${esc(t("login_l"))}</p>
-        <div class="field"><label for="lu">${esc(t("f_user"))}</label><input id="lu" autocomplete="username" placeholder="nvalls"></div>
+        <div class="field"><label for="lu">${esc(t("f_user"))}</label><input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nom@${esc(EMAIL_DOM())}"></div>
         <div class="field"><label for="lp">${esc(t("f_pass"))}</label><input id="lp" type="password" autocomplete="current-password"></div>
         <span class="err" id="le" hidden>${esc(t("login_e"))}</span>
         <button class="btn solid" type="submit">${esc(t("login_b"))}</button>
-        <div class="demo-acc"><p>${esc(t("demo_acc"))}</p><div>
-          ${USERS.filter(u=>!u.extra).map(u=>`<button type="button" data-as="${u.id}">${av(u.id)}<span class="who"><b>${esc(u.nombre)}</b><small>${esc(t(u.rol))}</small></span><code>${esc(u.login)}</code></button>`).join("")}
-        </div></div>
       </form>
       <p class="foot">${esc(t("login_foot"))}</p>
     </div>
@@ -1957,9 +1930,21 @@ function vLogin(){
       <div class="ht"><p>${esc(t("hero"))}</p><small>${esc(t("hero_s"))}</small></div>
     </div></div>`;
   const enter = u => { S.user=u.id; save(); go("#inicio"); toast(t("t_hello", u.nombre)); };
-  $("#lg").onsubmit = e => { e.preventDefault(); const v=$("#lu").value.trim().toLowerCase();
-    const u=USERS.find(x=>x.login===v && !x.extra); if(!u){ $("#le").hidden=false; $("#lu").focus(); return; } enter(u); };
-  document.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>enter(USERS.find(u=>u.id===+b.dataset.as)));
+  const err = k => { const e=$("#le"); e.textContent=t(k); e.hidden=false; };
+  $("#lg").onsubmit = e => { e.preventDefault();
+    const u = usuariDeLogin($("#lu").value);
+    if(!u){ err("login_e"); $("#lu").focus(); return; }
+    if(!$("#lp").value){ err("login_p"); $("#lp").focus(); return; }
+    enter(u); };
+}
+/* Accés amb el correu (nom@domini) o només amb el nom d'usuari. La maqueta no té contrasenyes desades:
+   la demana però no la comprova. Amb l'API (api.js) la comprova Supabase Auth. */
+function EMAIL_DOM(){ return (window.FDD_CONFIG && window.FDD_CONFIG.EMAIL_DOMAIN) || "cat.example"; }
+function usuariDeLogin(v){
+  v = (v||"").trim().toLowerCase(); if(!v) return null;
+  const [nom, dom] = v.split("@");
+  if (dom !== undefined && dom !== EMAIL_DOM()) return null;
+  return USERS.find(x => x.login===nom && !x.extra) || null;
 }
 
 /* ---------- Archivos ---------- */
